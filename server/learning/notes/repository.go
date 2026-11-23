@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/YehudaBayana/second-brain/server/learning/flashcards"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 )
@@ -47,22 +48,6 @@ func (repository *Repository) GetNote(ctx context.Context, userID, noteID uuid.U
 		return note{}, err
 	}
 	return item, nil
-}
-
-func (repository *Repository) ListNoteFlashcards(ctx context.Context, userID, noteID uuid.UUID) ([]flashcard, error) {
-	rows, err := repository.db.Query(ctx, `
-		SELECT f.id, f.note_id, t.name, n.title, f.front_question, f.back_answer,
-		       f.memory_level, f.next_review_date::text
-		FROM flashcards f
-		JOIN notes n ON n.id = f.note_id
-		JOIN topics t ON t.id = f.topic_id
-		WHERE f.note_id = $1 AND n.user_id = $2
-		ORDER BY f.next_review_date, f.id`, noteID, userID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	return scanFlashcards(rows)
 }
 
 func (repository *Repository) GetTopicName(ctx context.Context, userID, topicID uuid.UUID) (string, error) {
@@ -140,7 +125,7 @@ func (repository *Repository) CreateNote(
 	input createNoteRequest,
 	lesson generatedLesson,
 	embedding string,
-) (note, []flashcard, error) {
+) (note, []flashcards.Flashcard, error) {
 	tx, err := repository.db.Begin(ctx)
 	if err != nil {
 		return note{}, nil, err
@@ -178,24 +163,16 @@ func (repository *Repository) CreateNote(
 	saved.KeyTakeaways = lesson.KeyTakeaways
 	saved.CodeExamples = lesson.CodeExamples
 
-	savedCards := make([]flashcard, 0)
+	savedCards := make([]flashcards.Flashcard, 0)
 	if input.SaveToDeck {
 		for _, generated := range lesson.Flashcards {
-			var card flashcard
-			err := tx.QueryRow(ctx, `
-				INSERT INTO flashcards (note_id, topic_id, front_question, back_answer, next_review_date)
-				VALUES ($1, $2, $3, $4, CURRENT_DATE + 1)
-				RETURNING id, memory_level, next_review_date::text`,
-				saved.ID, topicID, generated.Front, generated.Back,
-			).Scan(&card.ID, &card.MemoryLevel, &card.NextReviewDate)
+			card, err := repository.cards.Create(ctx, tx, flashcards.CreateInput{
+				NoteID: saved.ID, TopicID: topicID, TopicName: topicName, NoteTitle: lesson.Title,
+				FrontQuestion: generated.Front, BackAnswer: generated.Back,
+			})
 			if err != nil {
-				return note{}, nil, fmt.Errorf("%w: %v", errSaveQuizCards, err)
+				return note{}, nil, fmt.Errorf("%w: %w", errSaveQuizCards, err)
 			}
-			card.NoteID = saved.ID
-			card.TopicName = topicName
-			card.NoteTitle = lesson.Title
-			card.FrontQuestion = generated.Front
-			card.BackAnswer = generated.Back
 			savedCards = append(savedCards, card)
 		}
 	}
@@ -285,17 +262,4 @@ func unmarshalOptionalStrings(data []byte, destination *[]string) error {
 		return nil
 	}
 	return json.Unmarshal(data, destination)
-}
-
-func scanFlashcards(rows pgx.Rows) ([]flashcard, error) {
-	cards := make([]flashcard, 0)
-	for rows.Next() {
-		var card flashcard
-		if err := rows.Scan(&card.ID, &card.NoteID, &card.TopicName, &card.NoteTitle,
-			&card.FrontQuestion, &card.BackAnswer, &card.MemoryLevel, &card.NextReviewDate); err != nil {
-			return nil, err
-		}
-		cards = append(cards, card)
-	}
-	return cards, rows.Err()
 }

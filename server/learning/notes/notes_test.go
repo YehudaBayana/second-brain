@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/YehudaBayana/second-brain/server/learning/embedding"
+	"github.com/YehudaBayana/second-brain/server/learning/flashcards"
 )
 
 func TestOptionalStringJSONPreservesAbsentAndEmptyValues(t *testing.T) {
@@ -44,7 +45,7 @@ func TestGeneratedLessonOmitsOptionalSections(t *testing.T) {
 	encoded, err := json.Marshal(generatedLesson{
 		Title:       "Lesson",
 		Explanation: "Explanation",
-		Flashcards:  []aiCard{{Front: "Q", Back: "A"}},
+		Flashcards:  []flashcards.Draft{{Front: "Q", Back: "A"}},
 	})
 	if err != nil {
 		t.Fatalf("json.Marshal(generatedLesson) error = %v", err)

@@ -11,6 +11,7 @@ import (
 	"github.com/YehudaBayana/second-brain/server/auth"
 	"github.com/YehudaBayana/second-brain/server/config"
 	"github.com/YehudaBayana/second-brain/server/learning/embedding"
+	"github.com/YehudaBayana/second-brain/server/learning/flashcards"
 	"github.com/YehudaBayana/second-brain/server/learning/httpapi"
 	"github.com/YehudaBayana/second-brain/server/learning/models"
 	"github.com/google/uuid"
@@ -20,21 +21,16 @@ import (
 type note = models.Note
 
 type noteDetail struct {
-	Note  note               `json:"note"`
-	Cards []models.Flashcard `json:"cards"`
+	Note  note                   `json:"note"`
+	Cards []flashcards.Flashcard `json:"cards"`
 }
 
 type generatedLesson struct {
-	Title        string   `json:"title"`
-	Explanation  string   `json:"explanation"`
-	KeyTakeaways []string `json:"key_takeaways,omitempty"`
-	CodeExamples []string `json:"code_examples,omitempty"`
-	Flashcards   []aiCard `json:"flashcards"`
-}
-
-type aiCard struct {
-	Front string `json:"front"`
-	Back  string `json:"back"`
+	Title        string             `json:"title"`
+	Explanation  string             `json:"explanation"`
+	KeyTakeaways []string           `json:"key_takeaways,omitempty"`
+	CodeExamples []string           `json:"code_examples,omitempty"`
+	Flashcards   []flashcards.Draft `json:"flashcards"`
 }
 
 type createNoteRequest struct {
@@ -95,7 +91,7 @@ func (api *API) HandleNote(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var item note
-	var cards []flashcard
+	var cards []flashcards.Flashcard
 	switch r.Method {
 	case http.MethodGet:
 		item, err = api.repository.GetNote(r.Context(), userID, noteID)
@@ -108,7 +104,7 @@ func (api *API) HandleNote(w http.ResponseWriter, r *http.Request) {
 			httpapi.WriteError(w, http.StatusInternalServerError, "could not load note")
 			return
 		}
-		cards, err = api.repository.ListNoteFlashcards(r.Context(), userID, noteID)
+		cards, err = api.repository.cards.ListByNote(r.Context(), userID, noteID)
 		if err != nil {
 			log.Printf("Load note flashcards: %v", err)
 			httpapi.WriteError(w, http.StatusInternalServerError, "could not load note")
