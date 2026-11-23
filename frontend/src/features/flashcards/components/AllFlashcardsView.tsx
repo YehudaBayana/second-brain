@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useGetAllCards } from "../query/useFlashcards";
 import { FlashcardList } from "./FlashcardList";
 import { ViewSkeleton } from "@/src/components/feedback/ViewSkeleton";
+import { FlashcardUploadForm } from "./FlashcardUploadForm";
 
 export function AllFlashcardsView() {
   const query = useGetAllCards();
@@ -34,16 +35,17 @@ export function AllFlashcardsView() {
         </Text>
         <Title order={1}>All flashcards</Title>
         <Text c="dimmed">
-          {query.data.length} card{query.data.length === 1 ? "" : "s"} across
-          your notes.
+          {query.data.length} card{query.data.length === 1 ? "" : "s"} in your
+          library.
         </Text>
       </Stack>
+      <FlashcardUploadForm />
       {query.data.length > 0 ? (
         <FlashcardList cards={query.data} title={undefined} />
       ) : (
         <Alert variant="light" title="No flashcards yet">
           <Stack gap="sm">
-            <Text>Create a note and save it to your deck to add cards.</Text>
+            <Text>Create a standalone card or attach one to a note above.</Text>
             <Button component={Link} href="/library" variant="default" w="fit-content">
               Open library
             </Button>

@@ -167,7 +167,7 @@ func (repository *Repository) CreateNote(
 	if input.SaveToDeck {
 		for _, generated := range lesson.Flashcards {
 			card, err := repository.cards.Create(ctx, tx, flashcards.CreateInput{
-				NoteID: saved.ID, TopicID: topicID, TopicName: topicName, NoteTitle: lesson.Title,
+				UserID: userID, NoteID: &saved.ID, TopicID: &topicID, TopicName: topicName, NoteTitle: lesson.Title,
 				FrontQuestion: generated.Front, BackAnswer: generated.Back,
 			})
 			if err != nil {

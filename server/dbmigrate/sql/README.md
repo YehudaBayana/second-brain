@@ -13,3 +13,6 @@ reverse order in one transaction.
 Rolling back to version 0 removes the application tables and their data. The
 vector extension is intentionally retained because it may be shared by other
 schemas.
+
+Rolling back migration 004 removes standalone flashcards because those cards
+cannot be represented by the earlier note-required schema.

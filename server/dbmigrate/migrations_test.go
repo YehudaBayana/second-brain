@@ -39,8 +39,8 @@ func TestEmbeddedMigrationsStartWithInitialSchema(t *testing.T) {
 	if err != nil {
 		t.Fatalf("loadMigrations() error = %v", err)
 	}
-	if len(migrations) != 3 {
-		t.Fatalf("loaded %d migrations, want 3", len(migrations))
+	if len(migrations) != 4 {
+		t.Fatalf("loaded %d migrations, want 4", len(migrations))
 	}
 	if migrations[0].version != 1 || migrations[0].name != "001_initial_schema.sql" {
 		t.Errorf("first migration = (%d, %q), want (1, %q)", migrations[0].version, migrations[0].name, "001_initial_schema.sql")
@@ -50,6 +50,9 @@ func TestEmbeddedMigrationsStartWithInitialSchema(t *testing.T) {
 	}
 	if migrations[2].version != 3 || migrations[2].name != "003_drop_note_sources.sql" {
 		t.Errorf("third migration = (%d, %q), want (3, %q)", migrations[2].version, migrations[2].name, "003_drop_note_sources.sql")
+	}
+	if migrations[3].version != 4 || migrations[3].name != "004_standalone_flashcards.sql" {
+		t.Errorf("fourth migration = (%d, %q), want (4, %q)", migrations[3].version, migrations[3].name, "004_standalone_flashcards.sql")
 	}
 }
 

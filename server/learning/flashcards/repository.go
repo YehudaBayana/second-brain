@@ -3,6 +3,7 @@ package flashcards
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -22,8 +23,9 @@ func NewRepository(db *pgxpool.Pool) *Repository {
 }
 
 type CreateInput struct {
-	NoteID        uuid.UUID
-	TopicID       uuid.UUID
+	UserID        uuid.UUID
+	NoteID        *uuid.UUID
+	TopicID       *uuid.UUID
 	TopicName     string
 	NoteTitle     string
 	FrontQuestion string
@@ -33,10 +35,10 @@ type CreateInput struct {
 func (repository *Repository) Create(ctx context.Context, tx pgx.Tx, input CreateInput) (Flashcard, error) {
 	var card Flashcard
 	err := tx.QueryRow(ctx, `
-		INSERT INTO flashcards (note_id, topic_id, front_question, back_answer, next_review_date)
-		VALUES ($1, $2, $3, $4, CURRENT_DATE + 1)
+		INSERT INTO flashcards (user_id, note_id, topic_id, front_question, back_answer, next_review_date)
+		VALUES ($1, $2, $3, $4, $5, CURRENT_DATE + 1)
 		RETURNING id, memory_level, next_review_date::text`,
-		input.NoteID, input.TopicID, input.FrontQuestion, input.BackAnswer,
+		input.UserID, input.NoteID, input.TopicID, input.FrontQuestion, input.BackAnswer,
 	).Scan(&card.ID, &card.MemoryLevel, &card.NextReviewDate)
 	if err != nil {
 		return Flashcard{}, err
@@ -49,14 +51,58 @@ func (repository *Repository) Create(ctx context.Context, tx pgx.Tx, input Creat
 	return card, nil
 }
 
+func (repository *Repository) CreateForUser(
+	ctx context.Context,
+	userID uuid.UUID,
+	noteID *uuid.UUID,
+	frontQuestion, backAnswer string,
+) (Flashcard, error) {
+	tx, err := repository.db.Begin(ctx)
+	if err != nil {
+		return Flashcard{}, err
+	}
+	defer tx.Rollback(ctx)
+
+	input := CreateInput{
+		UserID:        userID,
+		NoteID:        noteID,
+		FrontQuestion: frontQuestion,
+		BackAnswer:    backAnswer,
+	}
+	if noteID != nil {
+		var topicID uuid.UUID
+		err := tx.QueryRow(ctx, `
+			SELECT n.topic_id, t.name, n.title
+			FROM notes n
+			JOIN topics t ON t.id = n.topic_id
+			WHERE n.id = $1 AND n.user_id = $2`,
+			*noteID, userID,
+		).Scan(&topicID, &input.TopicName, &input.NoteTitle)
+		if err != nil {
+			return Flashcard{}, err
+		}
+		input.TopicID = &topicID
+	}
+
+	card, err := repository.Create(ctx, tx, input)
+	if err != nil {
+		return Flashcard{}, fmt.Errorf("create flashcard: %w", err)
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return Flashcard{}, err
+	}
+	return card, nil
+}
+
 func (repository *Repository) ListAll(ctx context.Context, userID uuid.UUID) ([]Flashcard, error) {
 	rows, err := repository.db.Query(ctx, `
-		SELECT f.id, f.note_id, t.name, n.title, f.front_question, f.back_answer,
+		SELECT f.id, f.note_id, COALESCE(t.name, ''), COALESCE(n.title, ''),
+		       f.front_question, f.back_answer,
 		       f.memory_level, f.next_review_date::text
 		FROM flashcards f
 		LEFT JOIN notes n ON n.id = f.note_id
 		LEFT JOIN topics t ON t.id = f.topic_id
-		WHERE n.user_id = $1
+		WHERE f.user_id = $1
 		ORDER BY f.next_review_date, f.id`, userID)
 	if err != nil {
 		return nil, err
@@ -67,12 +113,13 @@ func (repository *Repository) ListAll(ctx context.Context, userID uuid.UUID) ([]
 
 func (repository *Repository) ListByNote(ctx context.Context, userID, noteID uuid.UUID) ([]Flashcard, error) {
 	rows, err := repository.db.Query(ctx, `
-		SELECT f.id, f.note_id, t.name, n.title, f.front_question, f.back_answer,
+		SELECT f.id, f.note_id, COALESCE(t.name, ''), COALESCE(n.title, ''),
+		       f.front_question, f.back_answer,
 		       f.memory_level, f.next_review_date::text
 		FROM flashcards f
 		JOIN notes n ON n.id = f.note_id
-		JOIN topics t ON t.id = f.topic_id
-		WHERE f.note_id = $1 AND n.user_id = $2
+		LEFT JOIN topics t ON t.id = f.topic_id
+		WHERE f.note_id = $1 AND f.user_id = $2
 		ORDER BY f.next_review_date, f.id`, noteID, userID)
 	if err != nil {
 		return nil, err
@@ -83,12 +130,13 @@ func (repository *Repository) ListByNote(ctx context.Context, userID, noteID uui
 
 func (repository *Repository) ListDue(ctx context.Context, userID uuid.UUID) ([]Flashcard, error) {
 	rows, err := repository.db.Query(ctx, `
-		SELECT f.id, f.note_id, t.name, n.title, f.front_question,
+		SELECT f.id, f.note_id, COALESCE(t.name, ''), COALESCE(n.title, ''),
+		       f.front_question,
 		       f.back_answer, f.memory_level, f.next_review_date::text
 		FROM flashcards f
-		JOIN notes n ON n.id = f.note_id
-		JOIN topics t ON t.id = f.topic_id
-		WHERE n.user_id = $1 AND f.next_review_date <= CURRENT_DATE
+		LEFT JOIN notes n ON n.id = f.note_id
+		LEFT JOIN topics t ON t.id = f.topic_id
+		WHERE f.user_id = $1 AND f.next_review_date <= CURRENT_DATE
 		ORDER BY f.next_review_date, f.memory_level, f.id`, userID)
 	if err != nil {
 		return nil, err
@@ -112,9 +160,8 @@ func (repository *Repository) GradeReview(ctx context.Context, userID, cardID uu
 	err = tx.QueryRow(ctx, `
 		SELECT f.memory_level
 		FROM flashcards f
-		JOIN notes n ON n.id = f.note_id
-		WHERE f.id = $1 AND n.user_id = $2
-		FOR UPDATE OF f`, cardID, userID).Scan(&level)
+		WHERE f.id = $1 AND f.user_id = $2
+		FOR UPDATE`, cardID, userID).Scan(&level)
 	if err != nil {
 		return 0, 0, err
 	}
@@ -124,8 +171,7 @@ func (repository *Repository) GradeReview(ctx context.Context, userID, cardID uu
 	command, err := tx.Exec(ctx, `
 		UPDATE flashcards f
 		SET memory_level = $1, next_review_date = CURRENT_DATE + $2::int
-		FROM notes n
-		WHERE f.id = $3 AND n.id = f.note_id AND n.user_id = $4`,
+		WHERE f.id = $3 AND f.user_id = $4`,
 		nextLevel, days, cardID, userID)
 	if err != nil {
 		return 0, 0, err
@@ -144,8 +190,7 @@ func (repository *Repository) CountForUser(ctx context.Context, userID uuid.UUID
 	err := repository.db.QueryRow(ctx, `
 		SELECT count(*), count(*) FILTER (WHERE f.next_review_date <= CURRENT_DATE)
 		FROM flashcards f
-		JOIN notes n ON n.id = f.note_id
-		WHERE n.user_id = $1`, userID,
+		WHERE f.user_id = $1`, userID,
 	).Scan(&total, &due)
 	return total, due, err
 }

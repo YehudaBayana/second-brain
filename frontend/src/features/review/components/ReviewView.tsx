@@ -102,7 +102,7 @@ export function ReviewView() {
           <Stack gap="xl">
             <Group justify="space-between">
               <Text size="sm" fw={600} c="indigo.7">
-              {currentCard.topicName}
+                {currentCard.topicName || "Standalone flashcard"}
               </Text>
               <Text size="sm" c="dimmed">
               Card {stats.dueToday - remainingCount + 1} of {stats.dueToday}
@@ -154,10 +154,16 @@ export function ReviewView() {
 
             <Group justify="space-between" c="dimmed">
               <Text size="xs">
-                From note:{" "}
-                <Text component="span" fw={600}>
-                  {currentCard.noteTitle}
-                </Text>
+                {currentCard.noteTitle ? (
+                  <>
+                    From note:{" "}
+                    <Text component="span" fw={600}>
+                      {currentCard.noteTitle}
+                    </Text>
+                  </>
+                ) : (
+                  "Standalone flashcard"
+                )}
               </Text>
               <Text size="xs">
                 Memory level:{" "}

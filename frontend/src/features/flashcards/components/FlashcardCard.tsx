@@ -25,9 +25,15 @@ export function FlashcardCard({
     >
       <Stack gap="sm">
         <Group justify="space-between" align="flex-start">
-          <Badge variant="light" color="indigo">
-            {card.topicName}
-          </Badge>
+          {card.topicName ? (
+            <Badge variant="light" color="indigo">
+              {card.topicName}
+            </Badge>
+          ) : (
+            <Badge variant="light" color="gray">
+              Standalone
+            </Badge>
+          )}
           {interactive ? (
             <Text size="xs" c="dimmed">
               Click to {revealed ? "hide" : "reveal"}

@@ -8,4 +8,5 @@ func (api *API) RegisterRoutes(
 	protectedWrite func(http.Handler) http.Handler,
 ) {
 	mux.Handle("GET /api/flashcards/all", protected(http.HandlerFunc(api.HandleGetFlashcards)))
+	mux.Handle("POST /api/flashcards", protectedWrite(http.HandlerFunc(api.HandleCreateFlashcard)))
 }

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"strings"
 
 	"github.com/YehudaBayana/second-brain/server/auth"
 	"github.com/YehudaBayana/second-brain/server/learning/httpapi"
@@ -19,11 +20,57 @@ func (api *API) HandleGetFlashcards(w http.ResponseWriter, r *http.Request) {
 	}
 	cards, err := api.repository.ListAll(r.Context(), userID)
 	if err != nil {
-		log.Printf("Load due reviews: %v", err)
-		httpapi.WriteError(w, http.StatusInternalServerError, "could not load review cards")
+		log.Printf("Load flashcards: %v", err)
+		httpapi.WriteError(w, http.StatusInternalServerError, "could not load flashcards")
 		return
 	}
 	httpapi.WriteJSON(w, http.StatusOK, cards)
+}
+
+func (api *API) HandleCreateFlashcard(w http.ResponseWriter, r *http.Request) {
+	userID, ok := auth.UserIDFrom(r.Context())
+	if !ok {
+		httpapi.WriteError(w, http.StatusUnauthorized, "authentication required")
+		return
+	}
+	var input struct {
+		NoteID        *string `json:"noteId"`
+		FrontQuestion string  `json:"frontQuestion"`
+		BackAnswer    string  `json:"backAnswer"`
+	}
+	if !httpapi.DecodeJSON(w, r, &input) {
+		return
+	}
+	input.FrontQuestion = strings.TrimSpace(input.FrontQuestion)
+	input.BackAnswer = strings.TrimSpace(input.BackAnswer)
+	if input.FrontQuestion == "" || input.BackAnswer == "" {
+		httpapi.WriteError(w, http.StatusUnprocessableEntity, "frontQuestion and backAnswer are required")
+		return
+	}
+
+	var noteID *uuid.UUID
+	if input.NoteID != nil {
+		parsedNoteID, err := uuid.Parse(*input.NoteID)
+		if err != nil {
+			httpapi.WriteError(w, http.StatusUnprocessableEntity, "invalid note id")
+			return
+		}
+		noteID = &parsedNoteID
+	}
+
+	card, err := api.repository.CreateForUser(
+		r.Context(), userID, noteID, input.FrontQuestion, input.BackAnswer,
+	)
+	if errors.Is(err, pgx.ErrNoRows) {
+		httpapi.WriteError(w, http.StatusNotFound, "note not found")
+		return
+	}
+	if err != nil {
+		log.Printf("Create flashcard: %v", err)
+		httpapi.WriteError(w, http.StatusInternalServerError, "could not create flashcard")
+		return
+	}
+	httpapi.WriteJSON(w, http.StatusCreated, card)
 }
 
 func (api *API) HandleDueReviews(w http.ResponseWriter, r *http.Request) {

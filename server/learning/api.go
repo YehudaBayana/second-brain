@@ -21,12 +21,13 @@ type API struct {
 }
 
 func NewAPI(db *pgxpool.Pool, ai *genai.Client) *API {
+	flashcardsAPI := flashcards.NewAPI(db)
 	return &API{
 		topics:     topics.NewAPI(db),
 		notes:      notes.NewAPI(db, ai),
 		search:     search.NewAPI(db, ai),
-		reviews:    reviews.NewAPI(db),
+		reviews:    reviews.NewAPI(flashcardsAPI),
 		dashboard:  dashboard.NewAPI(db),
-		flashcards: flashcards.NewAPI(db),
+		flashcards: flashcardsAPI,
 	}
 }

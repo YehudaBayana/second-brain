@@ -3,7 +3,7 @@ import type { Flashcard, ReviewGrade } from "./types";
 
 export class FlashcardEntity implements Flashcard {
   readonly id: string;
-  readonly noteId: string;
+  readonly noteId: string | null;
   readonly topicName: string;
   readonly noteTitle: string;
   readonly frontQuestion: string;
