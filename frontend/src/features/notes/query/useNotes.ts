@@ -10,6 +10,7 @@ import type { Note, NoteDetail } from "../model/types";
 import { NoteEntity } from "../model/NoteEntity";
 import {
   dashboardKeys,
+  flashcardKeys,
   noteKeys,
   topicKeys,
   reviewKeys,
@@ -58,6 +59,7 @@ export function useCreateNote() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: noteKeys.list() }),
         queryClient.invalidateQueries({ queryKey: reviewKeys.dueCards() }),
+        queryClient.invalidateQueries({ queryKey: flashcardKeys.allCards() }),
         queryClient.invalidateQueries({ queryKey: dashboardKeys.stats() }),
       ]);
     },
@@ -74,6 +76,7 @@ export function useDeleteNote() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: noteKeys.list() }),
         queryClient.invalidateQueries({ queryKey: reviewKeys.dueCards() }),
+        queryClient.invalidateQueries({ queryKey: flashcardKeys.allCards() }),
         queryClient.invalidateQueries({ queryKey: dashboardKeys.stats() }),
       ]);
     },

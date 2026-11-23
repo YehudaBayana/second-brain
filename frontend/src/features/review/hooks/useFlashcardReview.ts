@@ -3,7 +3,7 @@
 import { useGetDueCards, useGradeCard } from "../query/useReview";
 import { useLearningStats } from "@/src/features/dashboard/query/useDashboard";
 import { useReviewSessionStore } from "../store/useReviewSessionStore";
-import type { ReviewGrade } from "../model/types";
+import type { ReviewGrade } from "@/src/features/flashcards/model/types";
 
 /**
  * useFlashcardReview

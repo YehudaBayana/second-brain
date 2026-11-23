@@ -2,6 +2,7 @@ package learning
 
 import (
 	"github.com/YehudaBayana/second-brain/server/learning/dashboard"
+	"github.com/YehudaBayana/second-brain/server/learning/flashcards"
 	"github.com/YehudaBayana/second-brain/server/learning/notes"
 	"github.com/YehudaBayana/second-brain/server/learning/reviews"
 	"github.com/YehudaBayana/second-brain/server/learning/search"
@@ -11,19 +12,21 @@ import (
 )
 
 type API struct {
-	topics    *topics.API
-	notes     *notes.API
-	search    *search.API
-	reviews   *reviews.API
-	dashboard *dashboard.API
+	topics     *topics.API
+	notes      *notes.API
+	search     *search.API
+	reviews    *reviews.API
+	dashboard  *dashboard.API
+	flashcards *flashcards.API
 }
 
 func NewAPI(db *pgxpool.Pool, ai *genai.Client) *API {
 	return &API{
-		topics:    topics.NewAPI(db),
-		notes:     notes.NewAPI(db, ai),
-		search:    search.NewAPI(db, ai),
-		reviews:   reviews.NewAPI(db),
-		dashboard: dashboard.NewAPI(db),
+		topics:     topics.NewAPI(db),
+		notes:      notes.NewAPI(db, ai),
+		search:     search.NewAPI(db, ai),
+		reviews:    reviews.NewAPI(db),
+		dashboard:  dashboard.NewAPI(db),
+		flashcards: flashcards.NewAPI(db),
 	}
 }

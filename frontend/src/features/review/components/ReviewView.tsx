@@ -13,6 +13,7 @@ import Link from "next/link";
 import { Icon, type IconName } from "@/src/components/Icon";
 import { useFlashcardReview } from "../hooks/useFlashcardReview";
 import { ViewSkeleton } from "@/src/components/feedback/ViewSkeleton";
+import { FlashcardCard } from "@/src/features/flashcards/components/FlashcardCard";
 
 function GradeButton({
   label,
@@ -108,26 +109,12 @@ export function ReviewView() {
               </Text>
             </Group>
 
-            <Stack gap="md">
-              <Text size="xs" fw={700} tt="uppercase" c="dimmed">
-                Question
-              </Text>
-              <Title order={2}>{currentCard.frontQuestion}</Title>
-            {isRevealed ? (
-              <Paper p="md" bg="gray.0">
-                <Stack gap="xs">
-                  <Text size="xs" fw={700} tt="uppercase" c="indigo.7">
-                    Answer
-                  </Text>
-                  <Text>{currentCard.backAnswer}</Text>
-                </Stack>
-              </Paper>
-            ) : (
-              <Text c="dimmed" size="sm">
-                Take a breath and think it through before revealing.
-              </Text>
-            )}
-            </Stack>
+            <FlashcardCard
+              card={currentCard}
+              revealed={isRevealed}
+              interactive
+              onToggle={reveal}
+            />
 
           {!isRevealed ? (
             <Button

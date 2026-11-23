@@ -1,17 +1,19 @@
-import { useState, useEffect } from "react";
+"use client";
+
+import { useEffect, useState } from "react";
 import {
+  Badge,
+  Button,
+  Container,
+  FileInput,
+  Group,
+  Image,
+  Paper,
+  Stack,
   Stepper,
   Tabs,
-  Textarea,
-  FileInput,
-  Button,
-  Group,
-  Paper,
   Text,
-  Image,
-  Stack,
-  Badge,
-  Container,
+  Textarea,
 } from "@mantine/core";
 
 interface FlashcardData {
@@ -22,61 +24,50 @@ interface FlashcardData {
 }
 
 export function FlashcardUploadForm() {
-  const [activeStep, setActiveStep] = useState<number>(0);
+  const [activeStep, setActiveStep] = useState(0);
   const [activeTab, setActiveTab] = useState<string | null>("front");
-  const [isFlipped, setIsFlipped] = useState<boolean>(false);
-
+  const [isFlipped, setIsFlipped] = useState(false);
   const [cardData, setCardData] = useState<FlashcardData>({
     frontText: "",
     frontImage: null,
     backText: "",
     backImage: null,
   });
-
   const [frontImageUrl, setFrontImageUrl] = useState<string | null>(null);
   const [backImageUrl, setBackImageUrl] = useState<string | null>(null);
 
-  // Clean up old URLs from browser memory when they change or when the component closes
-  useEffect(() => {
-    return () => {
+  useEffect(
+    () => () => {
       if (frontImageUrl) URL.revokeObjectURL(frontImageUrl);
-    };
-  }, [frontImageUrl]);
+    },
+    [frontImageUrl],
+  );
 
-  useEffect(() => {
-    return () => {
+  useEffect(
+    () => () => {
       if (backImageUrl) URL.revokeObjectURL(backImageUrl);
-    };
-  }, [backImageUrl]);
+    },
+    [backImageUrl],
+  );
 
-  // Create the preview URL right when the user selects or clears a file
   const handleFrontImageChange = (file: File | null) => {
-    setCardData((prev) => ({ ...prev, frontImage: file }));
+    setCardData((previous) => ({ ...previous, frontImage: file }));
     setFrontImageUrl(file ? URL.createObjectURL(file) : null);
   };
 
   const handleBackImageChange = (file: File | null) => {
-    setCardData((prev) => ({ ...prev, backImage: file }));
+    setCardData((previous) => ({ ...previous, backImage: file }));
     setBackImageUrl(file ? URL.createObjectURL(file) : null);
-  };
-
-  const handleNextStep = () => {
-    setIsFlipped(false);
-    setActiveStep(1);
-  };
-
-  const handlePrevStep = () => {
-    setActiveStep(0);
-  };
-
-  const handleSubmit = () => {
-    console.log("Uploaded Flashcard:", cardData);
-    alert("Flashcard submitted!");
   };
 
   const isFormValid =
     (cardData.frontText.trim() !== "" || cardData.frontImage !== null) &&
     (cardData.backText.trim() !== "" || cardData.backImage !== null);
+
+  const handleSubmit = () => {
+    console.log("Uploaded Flashcard:", cardData);
+    alert("Flashcard submitted!");
+  };
 
   return (
     <Container size="sm" py="xl">
@@ -85,7 +76,6 @@ export function FlashcardUploadForm() {
         onStepClick={setActiveStep}
         allowNextStepsSelect={isFormValid}
       >
-        {/* STEP 1: UPLOAD FORM WITH FRONT & BACK TABS */}
         <Stepper.Step label="Step 1" description="Create flashcard">
           <Paper withBorder shadow="sm" p="lg" mt="md" radius="md">
             <Tabs value={activeTab} onChange={setActiveTab}>
@@ -93,8 +83,6 @@ export function FlashcardUploadForm() {
                 <Tabs.Tab value="front">Front Side</Tabs.Tab>
                 <Tabs.Tab value="back">Back Side</Tabs.Tab>
               </Tabs.List>
-
-              {/* FRONT TAB */}
               <Tabs.Panel value="front">
                 <Stack gap="md">
                   <Textarea
@@ -102,11 +90,11 @@ export function FlashcardUploadForm() {
                     placeholder="Write what goes on the front..."
                     minRows={4}
                     value={cardData.frontText}
-                    onChange={(e) =>
-                      setCardData({
-                        ...cardData,
-                        frontText: e.currentTarget.value,
-                      })
+                    onChange={(event) =>
+                      setCardData((previous) => ({
+                        ...previous,
+                        frontText: event.currentTarget.value,
+                      }))
                     }
                   />
                   <FileInput
@@ -119,8 +107,6 @@ export function FlashcardUploadForm() {
                   />
                 </Stack>
               </Tabs.Panel>
-
-              {/* BACK TAB */}
               <Tabs.Panel value="back">
                 <Stack gap="md">
                   <Textarea
@@ -128,11 +114,11 @@ export function FlashcardUploadForm() {
                     placeholder="Write what goes on the back..."
                     minRows={4}
                     value={cardData.backText}
-                    onChange={(e) =>
-                      setCardData({
-                        ...cardData,
-                        backText: e.currentTarget.value,
-                      })
+                    onChange={(event) =>
+                      setCardData((previous) => ({
+                        ...previous,
+                        backText: event.currentTarget.value,
+                      }))
                     }
                   />
                   <FileInput
@@ -146,16 +132,19 @@ export function FlashcardUploadForm() {
                 </Stack>
               </Tabs.Panel>
             </Tabs>
-
             <Group justify="flex-end" mt="xl">
-              <Button onClick={handleNextStep} disabled={!isFormValid}>
+              <Button
+                onClick={() => {
+                  setIsFlipped(false);
+                  setActiveStep(1);
+                }}
+                disabled={!isFormValid}
+              >
                 Next: Preview Card
               </Button>
             </Group>
           </Paper>
         </Stepper.Step>
-
-        {/* STEP 2: FLASHCARD PREVIEW */}
         <Stepper.Step label="Step 2" description="Preview & upload">
           <Stack mt="md" gap="md">
             <Paper
@@ -163,14 +152,8 @@ export function FlashcardUploadForm() {
               shadow="md"
               p="xl"
               radius="md"
-              onClick={() => setIsFlipped(!isFlipped)}
-              style={{
-                minHeight: 280,
-                cursor: "pointer",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-              }}
+              onClick={() => setIsFlipped((flipped) => !flipped)}
+              style={{ minHeight: 280, cursor: "pointer" }}
             >
               <Group justify="space-between">
                 <Badge color={isFlipped ? "green" : "blue"} variant="light">
@@ -180,56 +163,48 @@ export function FlashcardUploadForm() {
                   Click card to flip
                 </Text>
               </Group>
-
-              <Stack align="center" justify="center" my="auto" gap="md">
+              <Stack align="center" justify="center" my="xl" gap="md">
                 {!isFlipped ? (
                   <>
-                    {frontImageUrl && (
+                    {frontImageUrl ? (
                       <Image
                         src={frontImageUrl}
                         alt="Front preview"
                         mah={160}
                         w="auto"
                         fit="contain"
-                        radius="sm"
                       />
-                    )}
+                    ) : null}
                     <Text size="lg" fw={500} ta="center">
                       {cardData.frontText || "No front text provided"}
                     </Text>
                   </>
                 ) : (
                   <>
-                    {backImageUrl && (
+                    {backImageUrl ? (
                       <Image
                         src={backImageUrl}
                         alt="Back preview"
                         mah={160}
                         w="auto"
                         fit="contain"
-                        radius="sm"
                       />
-                    )}
+                    ) : null}
                     <Text size="lg" fw={500} ta="center">
                       {cardData.backText || "No back text provided"}
                     </Text>
                   </>
                 )}
               </Stack>
-
-              <Text size="xs" c="dimmed" ta="center">
-                {isFlipped ? "Showing Answer" : "Showing Question"}
-              </Text>
             </Paper>
-
             <Group justify="space-between">
-              <Button variant="default" onClick={handlePrevStep}>
+              <Button variant="default" onClick={() => setActiveStep(0)}>
                 Back to Edit
               </Button>
               <Group>
                 <Button
                   variant="light"
-                  onClick={() => setIsFlipped(!isFlipped)}
+                  onClick={() => setIsFlipped((flipped) => !flipped)}
                 >
                   Flip Card
                 </Button>

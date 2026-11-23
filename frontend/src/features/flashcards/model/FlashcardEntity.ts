@@ -1,11 +1,6 @@
-import type { Flashcard, ReviewGrade } from "./types";
 import { SpacedRepetitionScheduler } from "./SpacedRepetitionScheduler";
+import type { Flashcard, ReviewGrade } from "./types";
 
-/**
- * FlashcardEntity
- * Rich Domain Entity representing a Flashcard / Quiz item.
- * Encapsulates domain logic, review status, and interval scheduling.
- */
 export class FlashcardEntity implements Flashcard {
   readonly id: string;
   readonly noteId: string;
@@ -23,30 +18,28 @@ export class FlashcardEntity implements Flashcard {
     this.noteTitle = data.noteTitle;
     this.frontQuestion = data.frontQuestion;
     this.backAnswer = data.backAnswer;
-    this.memoryLevel = typeof data.memoryLevel === "number" ? data.memoryLevel : 1;
+    this.memoryLevel =
+      typeof data.memoryLevel === "number" ? data.memoryLevel : 1;
     this.nextReviewDate = data.nextReviewDate;
   }
 
-  /**
-   * Checks whether this flashcard is currently due for review.
-   */
   get isDue(): boolean {
     if (!this.nextReviewDate) return true;
     return new Date(this.nextReviewDate).getTime() <= Date.now();
   }
 
-  /**
-   * Returns interval in days for a given review grade.
-   */
   public getNextIntervalDays(grade: ReviewGrade): number {
-    return SpacedRepetitionScheduler.calculateNextInterval(this.memoryLevel, grade);
+    return SpacedRepetitionScheduler.calculateNextInterval(
+      this.memoryLevel,
+      grade,
+    );
   }
 
-  /**
-   * Returns human-readable label for the next review time.
-   */
   public getIntervalDescription(grade: ReviewGrade): string {
-    return SpacedRepetitionScheduler.getIntervalDescription(this.memoryLevel, grade);
+    return SpacedRepetitionScheduler.getIntervalDescription(
+      this.memoryLevel,
+      grade,
+    );
   }
 
   public static fromRaw(data: Flashcard): FlashcardEntity {

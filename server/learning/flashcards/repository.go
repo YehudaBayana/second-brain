@@ -49,6 +49,22 @@ func (repository *Repository) Create(ctx context.Context, tx pgx.Tx, input Creat
 	return card, nil
 }
 
+func (repository *Repository) ListAll(ctx context.Context, userID uuid.UUID) ([]Flashcard, error) {
+	rows, err := repository.db.Query(ctx, `
+		SELECT f.id, f.note_id, t.name, n.title, f.front_question, f.back_answer,
+		       f.memory_level, f.next_review_date::text
+		FROM flashcards f
+		LEFT JOIN notes n ON n.id = f.note_id
+		LEFT JOIN topics t ON t.id = f.topic_id
+		WHERE n.user_id = $1
+		ORDER BY f.next_review_date, f.id`, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	return scan(rows)
+}
+
 func (repository *Repository) ListByNote(ctx context.Context, userID, noteID uuid.UUID) ([]Flashcard, error) {
 	rows, err := repository.db.Query(ctx, `
 		SELECT f.id, f.note_id, t.name, n.title, f.front_question, f.back_answer,

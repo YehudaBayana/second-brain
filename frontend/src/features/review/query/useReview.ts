@@ -1,9 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { reviewService } from "../api/ReviewService";
-import { FlashcardEntity } from "../model/FlashcardEntity";
-import type { Flashcard, ReviewGrade } from "../model/types";
+import { FlashcardEntity } from "@/src/features/flashcards/model/FlashcardEntity";
+import type { Flashcard, ReviewGrade } from "@/src/features/flashcards/model/types";
 import type { LearningStats } from "@/src/features/dashboard/model/types";
-import { dashboardKeys, noteKeys, reviewKeys } from "@/src/services/keys";
+import {
+  dashboardKeys,
+  flashcardKeys,
+  noteKeys,
+  reviewKeys,
+} from "@/src/services/keys";
 
 export function useGetDueCards() {
   return useQuery({
@@ -30,6 +35,7 @@ export function useGradeCard() {
             : stats,
       );
       queryClient.invalidateQueries({ queryKey: noteKeys.list() });
+      queryClient.invalidateQueries({ queryKey: flashcardKeys.allCards() });
     },
   });
 }

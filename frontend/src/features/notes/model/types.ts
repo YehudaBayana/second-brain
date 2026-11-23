@@ -1,4 +1,4 @@
-import { Flashcard } from "@/src/features/review/model/types";
+import { Flashcard } from "@/src/features/flashcards/model/types";
 
 export type Topic = {
   id: string;
@@ -39,7 +39,7 @@ export type CreateNoteInput = {
 
 export type NoteDetail = {
   note: Note;
-  cards: import("@/src/features/review/model/types").Flashcard[];
+  cards: Flashcard[];
 };
 
 export type Section = "overview" | "library" | "review" | "search";

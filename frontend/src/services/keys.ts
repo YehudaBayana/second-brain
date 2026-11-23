@@ -54,6 +54,11 @@ export const reviewKeys = {
   dueCards: () => [...reviewKeys.all, "due-cards"] as const,
 };
 
+export const flashcardKeys = {
+  all: ["flashcards"] as const,
+  allCards: () => [...flashcardKeys.all, "all"] as const,
+};
+
 export const dashboardKeys = {
   all: ["dashboard"] as const,
   stats: () => [...dashboardKeys.all, "stats"] as const,

@@ -12,4 +12,5 @@ func (api *API) RegisterRoutes(
 	api.search.RegisterRoutes(mux, protected)
 	api.reviews.RegisterRoutes(mux, protected, protectedWrite)
 	api.dashboard.RegisterRoutes(mux, protected)
+	api.flashcards.RegisterRoutes(mux, protected, protectedWrite)
 }

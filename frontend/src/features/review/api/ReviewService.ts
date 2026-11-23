@@ -1,6 +1,6 @@
 import { defaultHttpClient, type HttpClient } from "@/src/services/apiClient";
 import type { RequestOptions } from "@/src/services/apiClient";
-import type { Flashcard, ReviewGrade } from "../model/types";
+import type { Flashcard, ReviewGrade } from "@/src/features/flashcards/model/types";
 
 export class ReviewService {
   constructor(private readonly http: HttpClient = defaultHttpClient) {}

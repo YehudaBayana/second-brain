@@ -15,7 +15,6 @@ import { Icon } from "@/src/components/Icon";
 import { NoteCard } from "@/src/features/notes/components/NoteCard";
 import { useDashboard } from "@/src/features/dashboard/hooks/useDashboard";
 import { ViewSkeleton } from "@/src/components/feedback/ViewSkeleton";
-import { FlashcardUploadForm } from "../../review/components/FlashcardUploadForm";
 
 function StatCard({
   icon,
@@ -109,8 +108,6 @@ export function OverviewView() {
           }
         />
       </SimpleGrid>
-
-      <FlashcardUploadForm />
 
       {notes.length > 0 ? (
         <Stack gap="md">

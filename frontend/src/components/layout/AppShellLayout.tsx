@@ -30,11 +30,8 @@ const navItems: NavItem[] = [
     label: "Review cards",
     icon: "cards",
     badgeKey: "dueToday",
-    children: [
-      { href: "/review?status=pending", label: "Pending flashcards" },
-      { href: "/review?status=all", label: "All flashcards" },
-    ],
   },
+  { href: "/flashcards", label: "All flashcards", icon: "cards" },
   { href: "/search", label: "Search", icon: "search" },
   { href: "/migrations", label: "Migrations", icon: "database" },
   { href: "/database", label: "DB", icon: "database" },
@@ -44,8 +41,7 @@ const routeLabels: Record<string, string> = {
   "/": "Overview",
   "/library": "notes",
   "/review": "Review cards",
-  "/review?status=pending": "Pending flashcards",
-  "/review?status=all": "All flashcards",
+  "/flashcards": "All flashcards",
   "/search": "Search",
   "/migrations": "Migrations",
 };

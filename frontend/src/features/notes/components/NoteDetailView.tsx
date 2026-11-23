@@ -7,7 +7,6 @@ import {
   Group,
   List,
   Paper,
-  SimpleGrid,
   Stack,
   Text,
   Title,
@@ -19,6 +18,7 @@ import { NoteEntity } from "../model/NoteEntity";
 import { useGetNote } from "../query/useNotes";
 import { Icon } from "@/src/components/Icon";
 import { NoteChat } from "@/src/features/assistant/components/NoteChat";
+import { FlashcardList } from "@/src/features/flashcards/components/FlashcardList";
 
 export function NoteDetailView({ noteId }: { noteId: string }) {
   const query = useGetNote(noteId);
@@ -119,32 +119,7 @@ export function NoteDetailView({ noteId }: { noteId: string }) {
           ) : null}
 
           {cards.length > 0 ? (
-            <Stack gap="sm">
-              <Title order={3}>Review cards</Title>
-              <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-                {cards.map((card) => (
-                  <Paper key={card.id} p="md" bg="gray.0">
-                    <Stack gap="sm">
-                      <Stack gap={4}>
-                        <Text size="xs" fw={700} tt="uppercase" c="dimmed">
-                          Question
-                        </Text>
-                        <Text>{card.frontQuestion}</Text>
-                      </Stack>
-                      <Stack gap={4}>
-                        <Text size="xs" fw={700} tt="uppercase" c="dimmed">
-                          Answer
-                        </Text>
-                        <Text>{card.backAnswer}</Text>
-                      </Stack>
-                      <Text size="xs" c="dimmed">
-                        Next review: {card.nextReviewDate}
-                      </Text>
-                    </Stack>
-                  </Paper>
-                ))}
-              </SimpleGrid>
-            </Stack>
+            <FlashcardList cards={cards} title="Review cards" />
           ) : null}
         </Stack>
       </Paper>
