@@ -1,28 +1,14 @@
-import { Suspense } from "react";
 import { getSession } from "@/src/services/auth";
 import { redirect } from "next/navigation";
 import { AppShellLayout } from "@/src/components/layout/AppShellLayout";
-import { AppShellSkeleton } from "@/src/components/feedback/AppShellSkeleton";
-import {
-  dehydrate,
-  HydrationBoundary,
-  QueryClient,
-} from "@tanstack/react-query";
+import { HydrationBoundary } from "@tanstack/react-query";
 import { authKeys } from "@/src/services/keys";
+import { createServerQueryClient } from "@/src/config/query";
+import { prefetchDashboardPage } from "@/src/features/dashboard/server/prefetchDashboardPage";
 
-export default function ProtectedLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <Suspense fallback={<AppShellSkeleton />}>
-      <AuthenticatedLayout>{children}</AuthenticatedLayout>
-    </Suspense>
-  );
-}
+export const instant = false;
 
-async function AuthenticatedLayout({
+export default async function ProtectedLayout({
   children,
 }: {
   children: React.ReactNode;
@@ -33,11 +19,12 @@ async function AuthenticatedLayout({
     redirect("/auth/login");
   }
 
-  const queryClient = new QueryClient();
+  const queryClient = createServerQueryClient();
   queryClient.setQueryData(authKeys.me(), session);
+  const state = await prefetchDashboardPage("shell", queryClient);
 
   return (
-    <HydrationBoundary state={dehydrate(queryClient)}>
+    <HydrationBoundary state={state}>
       <AppShellLayout
         userEmail={session.user.email}
         currentDate={new Date().toISOString()}

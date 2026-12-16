@@ -48,5 +48,12 @@ export function useDashboard() {
     stats,
     isLoading,
     errorMessage: error?.message ?? null,
+    refetch: () =>
+      Promise.all([
+        userQuery.refetch(),
+        notesQuery.refetch(),
+        topicsQuery.refetch(),
+        statsQuery.refetch(),
+      ]),
   };
 }

@@ -13,6 +13,7 @@ import Link from "next/link";
 import { Icon, type IconName } from "@/src/components/Icon";
 import { useFlashcardReview } from "../hooks/useFlashcardReview";
 import { ViewSkeleton } from "@/src/components/feedback/ViewSkeleton";
+import { QueryErrorAlert } from "@/src/components/feedback/QueryErrorAlert";
 import { FlashcardCard } from "@/src/features/flashcards/components/FlashcardCard";
 
 function GradeButton({
@@ -59,15 +60,27 @@ export function ReviewView() {
     stats,
     isRevealed,
     sessionError,
+    errorMessage,
     isGrading,
     reveal,
     gradeCurrentCard,
     clearError,
+    refetchCards,
     isLoading,
   } = useFlashcardReview();
 
   if (isLoading) {
     return <ViewSkeleton view="review" />;
+  }
+
+  if (errorMessage) {
+    return (
+      <QueryErrorAlert
+        title="Could not load review cards"
+        message={errorMessage}
+        onRetry={() => void refetchCards()}
+      />
+    );
   }
 
   return (

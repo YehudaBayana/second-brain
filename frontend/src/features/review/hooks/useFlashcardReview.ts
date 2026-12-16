@@ -45,6 +45,10 @@ export function useFlashcardReview() {
     reveal();
   };
 
+  const error = [dueCardsQuery.error, statsQuery.error].find(
+    (err) => err instanceof Error,
+  );
+
   return {
     currentCard,
     cards,
@@ -52,6 +56,7 @@ export function useFlashcardReview() {
     stats,
     isRevealed,
     sessionError,
+    errorMessage: error?.message ?? null,
     isLoading: dueCardsQuery.isPending || statsQuery.isPending,
     isGrading: gradeMutation.isPending,
     reveal: handleReveal,

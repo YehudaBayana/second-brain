@@ -9,11 +9,18 @@ import {
   noteKeys,
   reviewKeys,
 } from "@/src/services/keys";
+import type { RequestOptions } from "@/src/services/apiClient";
+
+export const reviewQueries = {
+  dueCards: (options?: RequestOptions) => ({
+    queryKey: reviewKeys.dueCards(),
+    queryFn: () => reviewService.getDueCards(options),
+  }),
+};
 
 export function useGetDueCards() {
   return useQuery({
-    queryKey: reviewKeys.dueCards(),
-    queryFn: () => reviewService.getDueCards(),
+    ...reviewQueries.dueCards(),
     select: (cards: Flashcard[]) => FlashcardEntity.fromRawList(cards),
   });
 }

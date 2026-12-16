@@ -15,6 +15,7 @@ import { Icon } from "@/src/components/Icon";
 import { NoteCard } from "@/src/features/notes/components/NoteCard";
 import { useDashboard } from "@/src/features/dashboard/hooks/useDashboard";
 import { ViewSkeleton } from "@/src/components/feedback/ViewSkeleton";
+import { QueryErrorAlert } from "@/src/components/feedback/QueryErrorAlert";
 
 function StatCard({
   icon,
@@ -54,10 +55,21 @@ function StatCard({
  * Clean, hook-driven dashboard for the main learning overview.
  */
 export function OverviewView() {
-  const { greetingName, notes, stats, isLoading } = useDashboard();
+  const { greetingName, notes, stats, isLoading, errorMessage, refetch } =
+    useDashboard();
 
   if (isLoading) {
     return <ViewSkeleton view="overview" />;
+  }
+
+  if (errorMessage) {
+    return (
+      <QueryErrorAlert
+        title="Could not load overview"
+        message={errorMessage}
+        onRetry={() => void refetch()}
+      />
+    );
   }
 
   return (

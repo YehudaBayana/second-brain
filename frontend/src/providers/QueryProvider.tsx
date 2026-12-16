@@ -8,6 +8,7 @@ import {
   QueryCache,
 } from "@tanstack/react-query";
 import { useToastStore } from "../store/useToastStore";
+import { QUERY_RETRY_COUNT, QUERY_STALE_TIME_MS } from "../config/query";
 
 export default function QueryProvider({
   children,
@@ -19,9 +20,9 @@ export default function QueryProvider({
       new QueryClient({
         defaultOptions: {
           queries: {
-            staleTime: 1000 * 60 * 5, // 5 minutes default stale time
+            staleTime: QUERY_STALE_TIME_MS,
             refetchOnWindowFocus: false,
-            retry: 1,
+            retry: QUERY_RETRY_COUNT,
           },
         },
         queryCache: new QueryCache({

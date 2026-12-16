@@ -15,15 +15,16 @@ import {
   topicKeys,
   reviewKeys,
 } from "@/src/services/keys";
+import type { RequestOptions } from "@/src/services/apiClient";
 
 export const noteQueries = {
-  topics: () => ({
+  topics: (options?: RequestOptions) => ({
     queryKey: topicKeys.list(),
-    queryFn: getTopics,
+    queryFn: () => getTopics(options),
   }),
-  notes: () => ({
+  notes: (options?: RequestOptions) => ({
     queryKey: noteKeys.list(),
-    queryFn: getNotes,
+    queryFn: () => getNotes(options),
   }),
 };
 
@@ -58,6 +59,7 @@ export function useCreateNote() {
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: noteKeys.list() }),
+        queryClient.invalidateQueries({ queryKey: topicKeys.list() }),
         queryClient.invalidateQueries({ queryKey: reviewKeys.dueCards() }),
         queryClient.invalidateQueries({ queryKey: flashcardKeys.allCards() }),
         queryClient.invalidateQueries({ queryKey: dashboardKeys.stats() }),
@@ -71,10 +73,10 @@ export function useDeleteNote() {
 
   return useMutation({
     mutationFn: deleteNote,
-    onSuccess: async (res) => {
-      console.log("delete not res: ", res);
+    onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: noteKeys.list() }),
+        queryClient.invalidateQueries({ queryKey: topicKeys.list() }),
         queryClient.invalidateQueries({ queryKey: reviewKeys.dueCards() }),
         queryClient.invalidateQueries({ queryKey: flashcardKeys.allCards() }),
         queryClient.invalidateQueries({ queryKey: dashboardKeys.stats() }),

@@ -13,10 +13,10 @@ import {
 import Link from "next/link";
 import { Icon } from "@/src/components/Icon";
 import { NoteCard } from "@/src/features/notes/components/NoteCard";
-import { useGetNotes } from "../query/useNotes";
-import { useGetTopics } from "../query/useNotes";
+import { useGetNotes, useGetTopics } from "../query/useNotes";
 import { useLearningStats } from "@/src/features/dashboard/query/useDashboard";
 import { ViewSkeleton } from "@/src/components/feedback/ViewSkeleton";
+import { QueryErrorAlert } from "@/src/components/feedback/QueryErrorAlert";
 
 /**
  * LibraryView
@@ -37,9 +37,30 @@ export function LibraryView() {
   };
   const isLoading =
     notesQuery.isPending || topicsQuery.isPending || statsQuery.isPending;
+  const queryError = [
+    notesQuery.error,
+    topicsQuery.error,
+    statsQuery.error,
+  ].find((err) => err instanceof Error);
 
   if (isLoading) {
     return <ViewSkeleton view="library" />;
+  }
+
+  if (queryError) {
+    return (
+      <QueryErrorAlert
+        title="Could not load your library"
+        message={queryError.message}
+        onRetry={() =>
+          void Promise.all([
+            notesQuery.refetch(),
+            topicsQuery.refetch(),
+            statsQuery.refetch(),
+          ])
+        }
+      />
+    );
   }
 
   return (

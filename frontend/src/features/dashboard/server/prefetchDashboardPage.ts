@@ -1,60 +1,40 @@
-import { cookies } from "next/headers";
-import { dehydrate, QueryClient } from "@tanstack/react-query";
-import { NotesService } from "@/src/features/notes/api/NotesService";
-import { ReviewService } from "@/src/features/review/api/ReviewService";
-import { DashboardService } from "../api/DashboardService";
-import { dashboardKeys, noteKeys, topicKeys, reviewKeys } from "@/src/services/keys";
+import { dehydrate, type QueryClient } from "@tanstack/react-query";
+import { createServerQueryClient } from "@/src/config/query";
+import { noteQueries } from "@/src/features/notes/query/useNotes";
+import { reviewQueries } from "@/src/features/review/query/useReview";
+import {
+  awaitServerPrefetches,
+  getServerRequestOptions,
+} from "@/src/services/serverRequest";
+import { dashboardQueries } from "../query/useDashboard";
 
-type DashboardPage = "overview" | "library" | "review";
+type DashboardPage = "shell" | "overview" | "library" | "review";
 
-export async function prefetchDashboardPage(page: DashboardPage) {
-  const cookieStore = await cookies();
-  const cookieHeader = cookieStore
-    .getAll()
-    .map(({ name, value }) => `${name}=${value}`)
-    .join("; ");
-  const requestOptions = {
-    cache: "no-store" as const,
-    headers: { Cookie: cookieHeader },
-  };
-  const notesService = new NotesService();
-  const reviewService = new ReviewService();
-  const dashboardService = new DashboardService();
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { staleTime: 5 * 60 * 1000, retry: 0 } },
-  });
+export async function prefetchDashboardPage(
+  page: DashboardPage,
+  existingQueryClient?: QueryClient,
+) {
+  const requestOptions = await getServerRequestOptions();
+  const queryClient = existingQueryClient ?? createServerQueryClient();
 
   const queries = [
     ...(page === "overview" || page === "library"
       ? [
-          queryClient.prefetchQuery({
-            queryKey: noteKeys.list(),
-            queryFn: () => notesService.getNotes(requestOptions),
-          }),
-          queryClient.prefetchQuery({
-            queryKey: topicKeys.list(),
-            queryFn: () => notesService.getTopics(requestOptions),
-          }),
+          queryClient.fetchQuery(noteQueries.notes(requestOptions)),
+          queryClient.fetchQuery(noteQueries.topics(requestOptions)),
         ]
       : []),
-    ...(page === "overview" || page === "library" || page === "review"
-      ? [
-          queryClient.prefetchQuery({
-            queryKey: dashboardKeys.stats(),
-            queryFn: () => dashboardService.getLearningStats(requestOptions),
-          }),
-        ]
+    ...(page === "shell" ||
+    page === "overview" ||
+    page === "library" ||
+    page === "review"
+      ? [queryClient.fetchQuery(dashboardQueries.stats(requestOptions))]
       : []),
     ...(page === "review"
-      ? [
-          queryClient.prefetchQuery({
-            queryKey: reviewKeys.dueCards(),
-            queryFn: () => reviewService.getDueCards(requestOptions),
-          }),
-        ]
+      ? [queryClient.fetchQuery(reviewQueries.dueCards(requestOptions))]
       : []),
   ];
 
-  await Promise.all(queries);
+  await awaitServerPrefetches(queries);
   return dehydrate(queryClient);
 }

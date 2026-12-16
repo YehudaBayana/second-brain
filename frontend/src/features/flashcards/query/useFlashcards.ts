@@ -8,11 +8,12 @@ import {
   noteKeys,
   reviewKeys,
 } from "@/src/services/keys";
+import type { RequestOptions } from "@/src/services/apiClient";
 
 export const flashcardQueries = {
-  all: () => ({
+  all: (options?: RequestOptions) => ({
     queryKey: flashcardKeys.allCards(),
-    queryFn: () => flashcardService.getAllCards(),
+    queryFn: () => flashcardService.getAllCards(options),
   }),
 };
 

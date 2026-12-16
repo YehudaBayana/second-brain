@@ -11,21 +11,14 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 import { useStudyNoteForm } from "@/src/features/notes/hooks/useStudyNoteForm";
+import { useStudyNoteDraftStore } from "@/src/features/notes/store/useStudyNoteDraftStore";
 import type { Note } from "@/src/features/notes/model/types";
 import { CreatedNotePanel } from "@/src/features/notes/components/CreatedNotePanel";
 import { Icon } from "@/src/components/Icon";
 import { NoteChat } from "./NoteChat";
 import { StudyNoteForm } from "@/src/features/notes/components/StudyNoteForm";
 
-export function StudyAssistantPanel({
-  id,
-  opened,
-  onClose,
-}: {
-  id: string;
-  opened: boolean;
-  onClose: () => void;
-}) {
+function StudyAssistantDrawerBody() {
   const { createdNote, dismissCreatedNote } = useStudyNoteForm();
   const [noteOverride, setNoteOverride] = useState<{
     id: string;
@@ -37,14 +30,7 @@ export function StudyAssistantPanel({
       : (createdNote?.note ?? null);
 
   return (
-    <Drawer
-      id={id}
-      opened={opened}
-      onClose={onClose}
-      position="right"
-      size="md"
-      title={createdNote ? "Continue learning" : "Save something new"}
-    >
+    <>
       {createdNote ? (
         <Group justify="flex-end" mb="md">
           <Button
@@ -94,6 +80,31 @@ export function StudyAssistantPanel({
           </>
         )}
       </Stack>
+    </>
+  );
+}
+
+export function StudyAssistantPanel({
+  id,
+  opened,
+  onClose,
+}: {
+  id: string;
+  opened: boolean;
+  onClose: () => void;
+}) {
+  const createdNote = useStudyNoteDraftStore((state) => state.createdNote);
+
+  return (
+    <Drawer
+      id={id}
+      opened={opened}
+      onClose={onClose}
+      position="right"
+      size="md"
+      title={createdNote ? "Continue learning" : "Save something new"}
+    >
+      {opened ? <StudyAssistantDrawerBody /> : null}
     </Drawer>
   );
 }

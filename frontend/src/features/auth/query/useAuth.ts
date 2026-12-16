@@ -14,6 +14,7 @@ export function useLogin() {
       password: string;
     }) => login(email, password),
     onSuccess: () => {
+      queryClient.clear();
       queryClient.invalidateQueries({ queryKey: authKeys.me() });
     },
   });
@@ -30,6 +31,7 @@ export function useRegister() {
       password: string;
     }) => register(email, password),
     onSuccess: () => {
+      queryClient.clear();
       queryClient.invalidateQueries({ queryKey: authKeys.me() });
     },
   });
@@ -40,6 +42,7 @@ export function useLogout() {
   return useMutation({
     mutationFn: logout,
     onSuccess: () => {
+      queryClient.clear();
       queryClient.setQueryData(authKeys.me(), null);
     },
   });
