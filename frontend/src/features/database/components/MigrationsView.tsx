@@ -31,8 +31,7 @@ function formatDate(value: string) {
 export function MigrationsView() {
   const historyQuery = useMigrationHistory();
   const queryClient = useQueryClient();
-  const showSuccess = useToastStore((state) => state.success);
-  const showError = useToastStore((state) => state.error);
+  const triggerToast = useToastStore((state) => state.triggerToast);
   const [targetVersion, setTargetVersion] = useState<string | null>(null);
   const [isRollingBack, setIsRollingBack] = useState(false);
 
@@ -76,17 +75,21 @@ export function MigrationsView() {
             const result = await rollbackMigrations(version);
             await queryClient.invalidateQueries();
             setTargetVersion(null);
-            showSuccess(
-              result.rolled_back.length === 0
-                ? "The database is already at the selected version."
-                : `Rolled back ${result.rolled_back.length} migration${result.rolled_back.length === 1 ? "" : "s"}.`,
-            );
+            triggerToast({
+              type: "success",
+              message:
+                result.rolled_back.length === 0
+                  ? "The database is already at the selected version."
+                  : `Rolled back ${result.rolled_back.length} migration${result.rolled_back.length === 1 ? "" : "s"}.`,
+            });
           } catch (error) {
-            showError(
-              error instanceof Error
-                ? error.message
-                : "Could not roll back database migrations.",
-            );
+            triggerToast({
+              type: "error",
+              message:
+                error instanceof Error
+                  ? error.message
+                  : "Could not roll back database migrations.",
+            });
           } finally {
             setIsRollingBack(false);
           }

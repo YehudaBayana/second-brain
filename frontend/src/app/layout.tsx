@@ -4,6 +4,7 @@ import "@mantine/code-highlight/styles.css";
 import QueryProvider from "../providers/QueryProvider";
 import { MantineProvider } from "@mantine/core";
 import { ModalsProvider } from "@mantine/modals";
+import { ToastViewport } from "../components/feedback/ToastViewport";
 import { theme } from "./theme";
 
 export const metadata: Metadata = {
@@ -21,7 +22,10 @@ export default function RootLayout({
       <body>
         <QueryProvider>
           <MantineProvider theme={theme} forceColorScheme="light">
-            <ModalsProvider>{children}</ModalsProvider>
+            <ModalsProvider>
+              {children}
+              <ToastViewport />
+            </ModalsProvider>
           </MantineProvider>
         </QueryProvider>
       </body>

@@ -7,8 +7,7 @@ import { useRunMigrations } from "../query/useMigrations";
 
 export function RunMigrationsButton() {
   const [isRunning, setIsRunning] = useState(false);
-  const showSuccess = useToastStore((state) => state.success);
-  const showError = useToastStore((state) => state.error);
+  const triggerToast = useToastStore((state) => state.triggerToast);
   const { mutate: runMigrations } = useRunMigrations();
 
   const handleRun = async () => {
@@ -16,19 +15,23 @@ export function RunMigrationsButton() {
     runMigrations(undefined, {
       onSuccess(result) {
         const count = result?.applied?.length ?? 0;
-        showSuccess(
-          count === 0
-            ? "No pending database migrations."
-            : `Applied ${count} database migration${count === 1 ? "" : "s"}.`,
-        );
+        triggerToast({
+          type: "success",
+          message:
+            count === 0
+              ? "No pending database migrations."
+              : `Applied ${count} database migration${count === 1 ? "" : "s"}.`,
+        });
         setIsRunning(false);
       },
       onError(error) {
-        showError(
-          error instanceof Error
-            ? error.message
-            : "Could not run database migrations.",
-        );
+        triggerToast({
+          type: "error",
+          message:
+            error instanceof Error
+              ? error.message
+              : "Could not run database migrations.",
+        });
         setIsRunning(false);
       },
     });
