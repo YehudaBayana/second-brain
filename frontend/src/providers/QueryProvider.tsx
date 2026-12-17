@@ -85,6 +85,11 @@ export default function QueryProvider({
               } catch {
                 // fallback if store is not mounted
               }
+            } else {
+              triggerToast({
+                type: "success",
+                message: "action applied successfully",
+              });
             }
           },
           onError: (error, _variables, _context, mutation) => {
