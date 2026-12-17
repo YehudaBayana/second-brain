@@ -6,7 +6,6 @@ import {
   awaitServerPrefetches,
   getServerRequestOptions,
 } from "@/src/services/serverRequest";
-import { dashboardQueries } from "../query/useDashboard";
 
 type DashboardPage = "shell" | "overview" | "library" | "review";
 
@@ -23,12 +22,6 @@ export async function prefetchDashboardPage(
           queryClient.fetchQuery(noteQueries.notes(requestOptions)),
           queryClient.fetchQuery(noteQueries.topics(requestOptions)),
         ]
-      : []),
-    ...(page === "shell" ||
-    page === "overview" ||
-    page === "library" ||
-    page === "review"
-      ? [queryClient.fetchQuery(dashboardQueries.stats(requestOptions))]
       : []),
     ...(page === "review"
       ? [queryClient.fetchQuery(reviewQueries.dueCards(requestOptions))]

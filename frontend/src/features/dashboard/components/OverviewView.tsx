@@ -1,15 +1,6 @@
 "use client";
 
-import {
-  Button,
-  Group,
-  Paper,
-  SimpleGrid,
-  Stack,
-  Text,
-  ThemeIcon,
-  Title,
-} from "@mantine/core";
+import { Button, Group, SimpleGrid, Stack, Text, Title } from "@mantine/core";
 import Link from "next/link";
 import { Icon } from "@/src/components/Icon";
 import { NoteCard } from "@/src/features/notes/components/NoteCard";
@@ -17,45 +8,12 @@ import { useDashboard } from "@/src/features/dashboard/hooks/useDashboard";
 import { ViewSkeleton } from "@/src/components/feedback/ViewSkeleton";
 import { QueryErrorAlert } from "@/src/components/feedback/QueryErrorAlert";
 
-function StatCard({
-  icon,
-  label,
-  value,
-  description,
-}: {
-  icon: "book" | "cards" | "clock";
-  label: string;
-  value: number;
-  description: string;
-}) {
-  return (
-    <Paper>
-      <Group align="flex-start" gap="md">
-        <ThemeIcon size={48} variant="light" color="indigo">
-          <Icon name={icon} />
-        </ThemeIcon>
-        <Stack gap={4}>
-          <Text size="sm" c="dimmed">
-            {label}
-          </Text>
-          <Text size="xl" fw={700} lh={1}>
-            {value}
-          </Text>
-          <Text size="xs" c="dimmed">
-            {description}
-          </Text>
-        </Stack>
-      </Group>
-    </Paper>
-  );
-}
-
 /**
  * OverviewView
  * Clean, hook-driven dashboard for the main learning overview.
  */
 export function OverviewView() {
-  const { greetingName, notes, stats, isLoading, errorMessage, refetch } =
+  const { greetingName, notes, isLoading, errorMessage, refetch } =
     useDashboard();
 
   if (isLoading) {
@@ -93,33 +51,6 @@ export function OverviewView() {
           Browse library
         </Button>
       </Group>
-
-      <SimpleGrid
-        cols={{ base: 1, sm: 3 }}
-        spacing="md"
-        aria-label="Learning overview"
-      >
-        <StatCard
-          icon="book"
-          label="Saved notes"
-          value={stats.notes}
-          description="Ideas worth keeping"
-        />
-        <StatCard
-          icon="cards"
-          label="Quiz cards"
-          value={stats.cards}
-          description="Built from your notes"
-        />
-        <StatCard
-          icon="clock"
-          label="Due to review"
-          value={stats.dueToday}
-          description={
-            stats.dueToday === 1 ? "A quick review today" : "Ready when you are"
-          }
-        />
-      </SimpleGrid>
 
       {notes.length > 0 ? (
         <Stack gap="md">

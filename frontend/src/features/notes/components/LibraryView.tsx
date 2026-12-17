@@ -14,7 +14,6 @@ import Link from "next/link";
 import { Icon } from "@/src/components/Icon";
 import { NoteCard } from "@/src/features/notes/components/NoteCard";
 import { useGetNotes, useGetTopics } from "../query/useNotes";
-import { useLearningStats } from "@/src/features/dashboard/query/useDashboard";
 import { ViewSkeleton } from "@/src/components/feedback/ViewSkeleton";
 import { QueryErrorAlert } from "@/src/components/feedback/QueryErrorAlert";
 
@@ -26,22 +25,12 @@ import { QueryErrorAlert } from "@/src/components/feedback/QueryErrorAlert";
 export function LibraryView() {
   const notesQuery = useGetNotes();
   const topicsQuery = useGetTopics();
-  const statsQuery = useLearningStats();
   const notes = notesQuery.data ?? [];
-  const topics = topicsQuery.data ?? [];
-  const stats = statsQuery.data ?? {
-    notes: 0,
-    cards: 0,
-    dueToday: 0,
-    topics: 0,
-  };
-  const isLoading =
-    notesQuery.isPending || topicsQuery.isPending || statsQuery.isPending;
-  const queryError = [
-    notesQuery.error,
-    topicsQuery.error,
-    statsQuery.error,
-  ].find((err) => err instanceof Error);
+
+  const isLoading = notesQuery.isPending || topicsQuery.isPending;
+  const queryError = [notesQuery.error, topicsQuery.error].find(
+    (err) => err instanceof Error,
+  );
 
   if (isLoading) {
     return <ViewSkeleton view="library" />;
@@ -53,11 +42,7 @@ export function LibraryView() {
         title="Could not load your library"
         message={queryError.message}
         onRetry={() =>
-          void Promise.all([
-            notesQuery.refetch(),
-            topicsQuery.refetch(),
-            statsQuery.refetch(),
-          ])
+          void Promise.all([notesQuery.refetch(), topicsQuery.refetch()])
         }
       />
     );
@@ -71,10 +56,6 @@ export function LibraryView() {
             Your personal knowledge base
           </Text>
           <Title order={1}>All notes</Title>
-          <Text c="dimmed">
-            {stats.notes} notes across {topics.length} topics. Keep the ideas
-            you’ll want to find again.
-          </Text>
         </Stack>
         <Button
           component={Link}

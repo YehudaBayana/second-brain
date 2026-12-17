@@ -185,16 +185,6 @@ func (repository *Repository) GradeReview(ctx context.Context, userID, cardID uu
 	return nextLevel, days, nil
 }
 
-func (repository *Repository) CountForUser(ctx context.Context, userID uuid.UUID) (int, int, error) {
-	var total, due int
-	err := repository.db.QueryRow(ctx, `
-		SELECT count(*), count(*) FILTER (WHERE f.next_review_date <= CURRENT_DATE)
-		FROM flashcards f
-		WHERE f.user_id = $1`, userID,
-	).Scan(&total, &due)
-	return total, due, err
-}
-
 func nextMemoryLevel(current int, grade Grade) int {
 	switch grade {
 	case GradeForgot:

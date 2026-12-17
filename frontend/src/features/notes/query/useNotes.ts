@@ -9,7 +9,6 @@ import {
 import type { Note, NoteDetail } from "../model/types";
 import { NoteEntity } from "../model/NoteEntity";
 import {
-  dashboardKeys,
   flashcardKeys,
   noteKeys,
   topicKeys,
@@ -62,7 +61,6 @@ export function useCreateNote() {
         queryClient.invalidateQueries({ queryKey: topicKeys.list() }),
         queryClient.invalidateQueries({ queryKey: reviewKeys.dueCards() }),
         queryClient.invalidateQueries({ queryKey: flashcardKeys.allCards() }),
-        queryClient.invalidateQueries({ queryKey: dashboardKeys.stats() }),
       ]);
     },
   });
@@ -79,7 +77,6 @@ export function useDeleteNote() {
         queryClient.invalidateQueries({ queryKey: topicKeys.list() }),
         queryClient.invalidateQueries({ queryKey: reviewKeys.dueCards() }),
         queryClient.invalidateQueries({ queryKey: flashcardKeys.allCards() }),
-        queryClient.invalidateQueries({ queryKey: dashboardKeys.stats() }),
       ]);
     },
   });

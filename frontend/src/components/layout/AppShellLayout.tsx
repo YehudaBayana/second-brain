@@ -18,7 +18,6 @@ import type { ReactNode } from "react";
 import { Icon } from "@/src/components/Icon";
 import { StudyAssistantPanel } from "@/src/features/assistant/components/StudyAssistantPanel";
 import { StudyAssistantProvider } from "@/src/features/assistant/components/StudyAssistantContext";
-import { useLearningStats } from "@/src/features/dashboard/query/useDashboard";
 import { useAuth } from "@/src/features/auth/hooks/useAuth";
 import NavMenuItem, { NavItem } from "./NavMenuItem";
 
@@ -64,7 +63,6 @@ export function AppShellLayout({
   currentDate,
 }: AppShellLayoutProps) {
   const pathname = usePathname();
-  const { data: stats } = useLearningStats();
   const { user, logout, isLoggingOut } = useAuth();
   const [opened, { toggle }] = useDisclosure();
   const [assistantOpened, assistantDisclosure] = useDisclosure(false);
@@ -74,7 +72,6 @@ export function AppShellLayout({
   });
 
   const email = userEmail || user?.email || "user@secondbrain.app";
-  const dueToday = stats?.dueToday ?? 0;
 
   const currentLabel =
     routeLabels[pathname] ??
@@ -168,12 +165,7 @@ export function AppShellLayout({
 
           <Stack component="nav" gap={4} aria-label="Main navigation">
             {navItems.map((item) => (
-              <NavMenuItem
-                key={item.href}
-                item={item}
-                pathname={pathname}
-                dueToday={dueToday}
-              />
+              <NavMenuItem key={item.href} item={item} pathname={pathname} />
             ))}
           </Stack>
 

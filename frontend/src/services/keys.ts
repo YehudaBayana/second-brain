@@ -1,7 +1,9 @@
 export const playlistKeys = {
   popularPlaylists: () => ["popular-playlists"] as const,
-  playlistDetails: (playlistId: string) => ["playlist-details", playlistId] as const,
-  playlistTracks: (playlistId: string) => ["playlist-tracks", playlistId] as const,
+  playlistDetails: (playlistId: string) =>
+    ["playlist-details", playlistId] as const,
+  playlistTracks: (playlistId: string) =>
+    ["playlist-tracks", playlistId] as const,
 };
 
 export const searchKeys = {
@@ -25,9 +27,11 @@ export const likedKeys = {
 export const videoKeys = {
   all: ["videos"] as const,
   lists: () => [...videoKeys.all, "list"] as const,
-  list: (limit: number, offset: number) => ["videos", "list", limit, offset] as const,
+  list: (limit: number, offset: number) =>
+    ["videos", "list", limit, offset] as const,
   detail: (videoId: string) => ["videos", "detail", videoId] as const,
-  playbackUrl: (videoId: string) => ["videos", "playback-url", videoId] as const,
+  playbackUrl: (videoId: string) =>
+    ["videos", "playback-url", videoId] as const,
   thumbnail: (videoId: string) => ["videos", "thumbnail", videoId] as const,
 };
 
@@ -57,11 +61,6 @@ export const reviewKeys = {
 export const flashcardKeys = {
   all: ["flashcards"] as const,
   allCards: () => [...flashcardKeys.all, "all"] as const,
-};
-
-export const dashboardKeys = {
-  all: ["dashboard"] as const,
-  stats: () => [...dashboardKeys.all, "stats"] as const,
 };
 
 export const migrationKeys = {

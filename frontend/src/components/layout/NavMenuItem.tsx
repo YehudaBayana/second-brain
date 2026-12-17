@@ -1,4 +1,4 @@
-import { Badge, Box, NavLink } from "@mantine/core";
+import { Box, NavLink } from "@mantine/core";
 import { useHover } from "@mantine/hooks";
 import Link from "next/link";
 import { Icon, IconName } from "../Icon";
@@ -19,14 +19,9 @@ export interface NavItem {
 interface NavMenuItemProps {
   item: NavItem;
   pathname: string;
-  dueToday: number;
 }
 
-export default function NavMenuItem({
-  item,
-  pathname,
-  dueToday,
-}: NavMenuItemProps) {
+export default function NavMenuItem({ item, pathname }: NavMenuItemProps) {
   const { hovered, ref } = useHover();
   const hasChildren = Boolean(item.children?.length);
 
@@ -35,13 +30,6 @@ export default function NavMenuItem({
 
   const isOpened = hovered || (hasChildren && isParentActive);
 
-  const badge =
-    item.badgeKey === "dueToday" && dueToday > 0 ? (
-      <Badge size="sm" variant="light" color="indigo">
-        {dueToday}
-      </Badge>
-    ) : null;
-
   if (!hasChildren) {
     return (
       <NavLink
@@ -49,7 +37,6 @@ export default function NavMenuItem({
         href={item.href}
         label={item.label}
         leftSection={<Icon name={item.icon} size={18} />}
-        rightSection={badge}
         active={isParentActive}
         variant="light"
         color="indigo"
@@ -65,7 +52,6 @@ export default function NavMenuItem({
         href={item.href}
         label={item.label}
         leftSection={<Icon name={item.icon} size={18} />}
-        rightSection={badge}
         active={isParentActive}
         opened={isOpened}
         variant="light"
