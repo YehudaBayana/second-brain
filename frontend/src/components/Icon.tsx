@@ -12,6 +12,7 @@ import {
   FiPlus,
   FiRotateCcw,
   FiSearch,
+  FiTrash2,
   FiX,
   FiZap,
 } from "react-icons/fi";
@@ -33,6 +34,7 @@ const icons = {
   forgot: FiRotateCcw,
   up: FiArrowUp,
   easy: FiZap,
+  trash: FiTrash2,
   close: FiX,
 } satisfies Record<string, IconType>;
 

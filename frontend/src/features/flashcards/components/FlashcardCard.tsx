@@ -1,6 +1,7 @@
 "use client";
 
-import { Badge, Group, Paper, Stack, Text } from "@mantine/core";
+import { ActionIcon, Badge, Group, Paper, Stack, Text, Tooltip } from "@mantine/core";
+import { Icon } from "@/src/components/Icon";
 import type { Flashcard } from "../model/types";
 
 interface FlashcardCardProps {
@@ -8,6 +9,8 @@ interface FlashcardCardProps {
   revealed?: boolean;
   interactive?: boolean;
   onToggle?: () => void;
+  onDelete?: (cardId: string) => void;
+  isDeleting?: boolean;
 }
 
 export function FlashcardCard({
@@ -15,6 +18,8 @@ export function FlashcardCard({
   revealed = true,
   interactive = false,
   onToggle,
+  onDelete,
+  isDeleting = false,
 }: FlashcardCardProps) {
   return (
     <Paper
@@ -34,11 +39,30 @@ export function FlashcardCard({
               Standalone
             </Badge>
           )}
-          {interactive ? (
-            <Text size="xs" c="dimmed">
-              Click to {revealed ? "hide" : "reveal"}
-            </Text>
-          ) : null}
+          <Group gap="xs" align="center">
+            {interactive ? (
+              <Text size="xs" c="dimmed">
+                Click to {revealed ? "hide" : "reveal"}
+              </Text>
+            ) : null}
+            {onDelete ? (
+              <Tooltip label="Delete flashcard">
+                <ActionIcon
+                  type="button"
+                  variant="subtle"
+                  color="red"
+                  aria-label="Delete flashcard"
+                  loading={isDeleting}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onDelete(card.id);
+                  }}
+                >
+                  <Icon name="trash" size={16} />
+                </ActionIcon>
+              </Tooltip>
+            ) : null}
+          </Group>
         </Group>
         <Stack gap={4}>
           <Text size="xs" fw={700} tt="uppercase" c="dimmed">

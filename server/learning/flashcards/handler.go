@@ -124,3 +124,27 @@ func (api *API) HandleGradeReview(w http.ResponseWriter, r *http.Request) {
 		"nextReviewInDays": days,
 	})
 }
+
+func (api *API) HandleDeleteFlashcard(w http.ResponseWriter, r *http.Request) {
+	userID, ok := auth.UserIDFrom(r.Context())
+	if !ok {
+		httpapi.WriteError(w, http.StatusUnauthorized, "authentication required")
+		return
+	}
+	cardID, err := uuid.Parse(r.PathValue("cardID"))
+	if err != nil {
+		httpapi.WriteError(w, http.StatusUnprocessableEntity, "invalid card id")
+		return
+	}
+	deleted, err := api.repository.DeleteForUser(r.Context(), userID, cardID)
+	if err != nil {
+		log.Printf("Delete flashcard: %v", err)
+		httpapi.WriteError(w, http.StatusInternalServerError, "could not delete flashcard")
+		return
+	}
+	if !deleted {
+		httpapi.WriteError(w, http.StatusNotFound, "flashcard not found")
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}

@@ -40,3 +40,18 @@ export function useCreateFlashcard() {
     },
   });
 }
+
+export function useDeleteFlashcard() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (cardId: string) => flashcardService.deleteCard(cardId),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: flashcardKeys.allCards() }),
+        queryClient.invalidateQueries({ queryKey: reviewKeys.dueCards() }),
+        queryClient.invalidateQueries({ queryKey: noteKeys.all }),
+      ]);
+    },
+  });
+}

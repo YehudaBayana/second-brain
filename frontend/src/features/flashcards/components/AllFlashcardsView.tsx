@@ -2,13 +2,16 @@
 
 import { Alert, Button, Stack, Text, Title } from "@mantine/core";
 import Link from "next/link";
-import { useGetAllCards } from "../query/useFlashcards";
+import { useDeleteFlashcard, useGetAllCards } from "../query/useFlashcards";
 import { FlashcardList } from "./FlashcardList";
 import { ViewSkeleton } from "@/src/components/feedback/ViewSkeleton";
 import { FlashcardUploadForm } from "./FlashcardUploadForm";
+import { useToastStore } from "@/src/store/useToastStore";
 
 export function AllFlashcardsView() {
   const query = useGetAllCards();
+  const deleteMutation = useDeleteFlashcard();
+  const triggerToast = useToastStore((state) => state.triggerToast);
 
   if (query.isPending) {
     return <ViewSkeleton view="notes" />;
@@ -27,6 +30,24 @@ export function AllFlashcardsView() {
     );
   }
 
+  const deletingCardId = deleteMutation.isPending
+    ? (deleteMutation.variables ?? null)
+    : null;
+
+  const handleDeleteCard = (cardId: string) => {
+    deleteMutation.mutate(cardId, {
+      onSuccess: () => {
+        triggerToast({ type: "success", message: "Flashcard deleted." });
+      },
+      onError: (err) => {
+        triggerToast({
+          type: "error",
+          message: err.message || "Could not delete flashcard.",
+        });
+      },
+    });
+  };
+
   return (
     <Stack gap="xl">
       <Stack gap="xs">
@@ -41,7 +62,12 @@ export function AllFlashcardsView() {
       </Stack>
       <FlashcardUploadForm />
       {query.data.length > 0 ? (
-        <FlashcardList cards={query.data} title={undefined} />
+        <FlashcardList
+          cards={query.data}
+          title={undefined}
+          onDeleteCard={handleDeleteCard}
+          deletingCardId={deletingCardId}
+        />
       ) : (
         <Alert variant="light" title="No flashcards yet">
           <Stack gap="sm">

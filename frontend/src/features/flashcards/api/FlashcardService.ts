@@ -12,6 +12,10 @@ export class FlashcardService {
   createCard(input: CreateFlashcardInput): Promise<Flashcard> {
     return this.http.post<Flashcard>("/api/flashcards", input);
   }
+
+  deleteCard(cardId: string): Promise<void> {
+    return this.http.delete<void>(`/api/flashcards/${encodeURIComponent(cardId)}`);
+  }
 }
 
 export const flashcardService = new FlashcardService();

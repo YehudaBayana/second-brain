@@ -185,6 +185,18 @@ func (repository *Repository) GradeReview(ctx context.Context, userID, cardID uu
 	return nextLevel, days, nil
 }
 
+func (repository *Repository) DeleteForUser(ctx context.Context, userID, cardID uuid.UUID) (bool, error) {
+	command, err := repository.db.Exec(ctx, `
+		DELETE FROM flashcards
+		WHERE id = $1 AND user_id = $2`,
+		cardID, userID,
+	)
+	if err != nil {
+		return false, err
+	}
+	return command.RowsAffected() > 0, nil
+}
+
 func nextMemoryLevel(current int, grade Grade) int {
 	switch grade {
 	case GradeForgot:

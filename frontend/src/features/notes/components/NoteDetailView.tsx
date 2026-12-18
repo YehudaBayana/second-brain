@@ -19,9 +19,13 @@ import { useGetNote } from "../query/useNotes";
 import { Icon } from "@/src/components/Icon";
 import { NoteChat } from "@/src/features/assistant/components/NoteChat";
 import { FlashcardList } from "@/src/features/flashcards/components/FlashcardList";
+import { useDeleteFlashcard } from "@/src/features/flashcards/query/useFlashcards";
+import { useToastStore } from "@/src/store/useToastStore";
 
 export function NoteDetailView({ noteId }: { noteId: string }) {
   const query = useGetNote(noteId);
+  const deleteMutation = useDeleteFlashcard();
+  const triggerToast = useToastStore((state) => state.triggerToast);
 
   if (query.isPending) {
     return <ViewSkeleton view="notes" />;
@@ -54,6 +58,23 @@ export function NoteDetailView({ noteId }: { noteId: string }) {
   const entity = NoteEntity.fromRaw(note);
   const keyTakeaways = note.keyTakeaways ?? [];
   const codeExamples = note.codeExamples ?? [];
+  const deletingCardId = deleteMutation.isPending
+    ? (deleteMutation.variables ?? null)
+    : null;
+
+  const handleDeleteCard = (cardId: string) => {
+    deleteMutation.mutate(cardId, {
+      onSuccess: () => {
+        triggerToast({ type: "success", message: "Flashcard deleted." });
+      },
+      onError: (err) => {
+        triggerToast({
+          type: "error",
+          message: err.message || "Could not delete flashcard.",
+        });
+      },
+    });
+  };
 
   return (
     <Stack gap="xl">
@@ -119,7 +140,12 @@ export function NoteDetailView({ noteId }: { noteId: string }) {
           ) : null}
 
           {cards.length > 0 ? (
-            <FlashcardList cards={cards} title="Review cards" />
+            <FlashcardList
+              cards={cards}
+              title="Review cards"
+              onDeleteCard={handleDeleteCard}
+              deletingCardId={deletingCardId}
+            />
           ) : null}
         </Stack>
       </Paper>
