@@ -7,7 +7,7 @@ import {
   getServerRequestOptions,
 } from "@/src/services/serverRequest";
 
-type DashboardPage = "shell" | "overview" | "library" | "review";
+type DashboardPage = "shell" | "overview" | "notes" | "review";
 
 export async function prefetchDashboardPage(
   page: DashboardPage,
@@ -17,7 +17,7 @@ export async function prefetchDashboardPage(
   const queryClient = existingQueryClient ?? createServerQueryClient();
 
   const queries = [
-    ...(page === "overview" || page === "library"
+    ...(page === "overview" || page === "notes"
       ? [
           queryClient.fetchQuery(noteQueries.notes(requestOptions)),
           queryClient.fetchQuery(noteQueries.topics(requestOptions)),

@@ -42,4 +42,4 @@ export type NoteDetail = {
   cards: Flashcard[];
 };
 
-export type Section = "overview" | "library" | "review" | "search";
+export type Section = "overview" | "notes" | "review" | "search";

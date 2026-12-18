@@ -24,7 +24,7 @@ export function NoteDetailView({ noteId }: { noteId: string }) {
   const query = useGetNote(noteId);
 
   if (query.isPending) {
-    return <ViewSkeleton view="library" />;
+    return <ViewSkeleton view="notes" />;
   }
   if (query.isError) {
     return (
@@ -38,11 +38,11 @@ export function NoteDetailView({ noteId }: { noteId: string }) {
           <Text>{query.error.message}</Text>
           <Button
             component={Link}
-            href="/library"
+            href="/notes"
             variant="default"
             w="fit-content"
           >
-            Back to library
+            Back to notes
           </Button>
         </Stack>
       </Alert>
@@ -69,11 +69,11 @@ export function NoteDetailView({ noteId }: { noteId: string }) {
         </Stack>
         <Button
           component={Link}
-          href="/library"
+          href="/notes"
           variant="default"
           leftSection={<Icon name="arrow" size={14} />}
         >
-          Back to library
+          Back to notes
         </Button>
       </Group>
 

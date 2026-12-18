@@ -69,7 +69,7 @@ export function CreatedNotePanel({
                 {createdNote.relatedNotes.map((item) => item.title).join(", ")}
               </Text>
             ) : (
-              <Text size="sm" c="dimmed">Saved in your library</Text>
+              <Text size="sm" c="dimmed">Saved in your notes</Text>
             )}
           </Stack>
         </Paper>

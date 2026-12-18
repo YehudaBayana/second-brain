@@ -44,11 +44,11 @@ export function OverviewView() {
         </Stack>
         <Button
           component={Link}
-          href="/library"
+          href="/notes"
           variant="default"
-          leftSection={<Icon name="library" size={16} />}
+          leftSection={<Icon name="notes" size={16} />}
         >
-          Browse library
+          Browse notes
         </Button>
       </Group>
 
@@ -63,7 +63,7 @@ export function OverviewView() {
             </Stack>
             <Button
               component={Link}
-              href="/library"
+              href="/notes"
               variant="default"
               size="sm"
               rightSection={<Icon name="arrow" size={14} />}

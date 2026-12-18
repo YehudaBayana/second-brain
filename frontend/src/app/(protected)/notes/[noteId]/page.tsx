@@ -8,7 +8,7 @@ export default function NotePage({
   params: Promise<{ noteId: string }>;
 }) {
   return (
-    <Suspense fallback={<ViewSkeleton view="library" />}>
+    <Suspense fallback={<ViewSkeleton view="notes" />}>
       <NotePageContent params={params} />
     </Suspense>
   );

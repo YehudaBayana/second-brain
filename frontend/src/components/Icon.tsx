@@ -19,7 +19,7 @@ import type { IconType } from "react-icons";
 
 const icons = {
   home: FiHome,
-  library: FiBookOpen,
+  notes: FiBookOpen,
   cards: FiLayers,
   search: FiSearch,
   plus: FiPlus,

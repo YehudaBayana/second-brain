@@ -23,7 +23,7 @@ import NavMenuItem, { NavItem } from "./NavMenuItem";
 
 const navItems: NavItem[] = [
   { href: "/", label: "Overview", icon: "home" },
-  { href: "/library", label: "Notes", icon: "library" },
+  { href: "/notes", label: "Notes", icon: "notes" },
   {
     href: "/review",
     label: "Review cards",
@@ -38,7 +38,7 @@ const navItems: NavItem[] = [
 
 const routeLabels: Record<string, string> = {
   "/": "Overview",
-  "/library": "notes",
+  "/notes": "Notes",
   "/review": "Review cards",
   "/flashcards": "All flashcards",
   "/search": "Search",
@@ -52,10 +52,10 @@ interface AppShellLayoutProps {
 }
 
 /**
-- AppShellLayout
-- Core application shell providing layout, navigation, dynamic breadcrumbs,
-- and user profile info. Uses Next.js native routing and usePathname()
-- to eliminate props drilling and conditional rendering.
+ * AppShellLayout
+ * Core application shell providing layout, navigation, dynamic breadcrumbs,
+ * and user profile info. Uses Next.js native routing and usePathname()
+ * to eliminate props drilling and conditional rendering.
  */
 export function AppShellLayout({
   children,

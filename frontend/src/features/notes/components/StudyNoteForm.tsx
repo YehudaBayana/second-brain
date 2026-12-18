@@ -18,7 +18,7 @@ interface StudyNoteFormProps {
 
 /**
  * StudyNoteForm
- * Encapsulated, hook-driven form for creating study notes.
+ * Encapsulated, hook-driven form for creating AI-generated study notes.
  * Connects directly to useStudyNoteForm() so no props drilling is needed.
  */
 export function StudyNoteForm({ onSuccess }: StudyNoteFormProps = {}) {
@@ -52,7 +52,7 @@ export function StudyNoteForm({ onSuccess }: StudyNoteFormProps = {}) {
 
         <TextInput
           id="question"
-          label="What do you want to understand?"
+          label="What do you want AI to explain?"
           maxLength={500}
           required
           value={question}
@@ -73,7 +73,7 @@ export function StudyNoteForm({ onSuccess }: StudyNoteFormProps = {}) {
           placeholder="Select a topic"
         />
 
-        <Group justify="space-between" align="center">
+        <Group justify="space-between" align="center" wrap="wrap">
           <Switch
             id="saveToDeck"
             label="Generate quiz cards for review"
@@ -86,7 +86,7 @@ export function StudyNoteForm({ onSuccess }: StudyNoteFormProps = {}) {
             loading={isSubmitting}
             leftSection={<Icon name="sparkle" size={16} />}
           >
-            {isSubmitting ? "Generating note…" : "Create study note"}
+            {isSubmitting ? "AI generating note…" : "Generate note with AI"}
           </Button>
         </Group>
       </Stack>

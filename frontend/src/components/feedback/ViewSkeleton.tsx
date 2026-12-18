@@ -7,12 +7,12 @@ import {
 } from "@mantine/core";
 
 type ViewSkeletonProps = {
-  view: "overview" | "library" | "review" | "search";
+  view: "overview" | "notes" | "review" | "search";
 };
 
 const headingWidths = {
   overview: { eyebrow: 160, title: 280, description: 340 },
-  library: { eyebrow: 160, title: 220, description: 300 },
+  notes: { eyebrow: 160, title: 220, description: 300 },
   review: { eyebrow: 150, title: 240, description: 320 },
   search: { eyebrow: 180, title: 260, description: 340 },
 } as const;
@@ -28,7 +28,7 @@ export function ViewSkeleton({ view }: ViewSkeletonProps) {
           <Skeleton height={28} width={heading.title} radius="md" mb="xs" />
           <Skeleton height={14} width={heading.description} radius="sm" />
         </Stack>
-        {view === "overview" || view === "library" ? (
+        {view === "overview" || view === "notes" ? (
           <Skeleton height={36} width={130} radius="md" />
         ) : null}
       </Group>
@@ -70,7 +70,7 @@ export function ViewSkeleton({ view }: ViewSkeletonProps) {
         </>
       ) : null}
 
-      {view === "library" ? (
+      {view === "notes" ? (
         <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="md">
           {[1, 2, 3, 4, 5, 6].map((item) => (
             <Paper key={item} mih={200}>

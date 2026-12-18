@@ -11,7 +11,7 @@ export function AllFlashcardsView() {
   const query = useGetAllCards();
 
   if (query.isPending) {
-    return <ViewSkeleton view="library" />;
+    return <ViewSkeleton view="notes" />;
   }
 
   if (query.isError) {
@@ -36,7 +36,7 @@ export function AllFlashcardsView() {
         <Title order={1}>All flashcards</Title>
         <Text c="dimmed">
           {query.data.length} card{query.data.length === 1 ? "" : "s"} in your
-          library.
+          notes.
         </Text>
       </Stack>
       <FlashcardUploadForm />
@@ -46,8 +46,8 @@ export function AllFlashcardsView() {
         <Alert variant="light" title="No flashcards yet">
           <Stack gap="sm">
             <Text>Create a standalone card or attach one to a note above.</Text>
-            <Button component={Link} href="/library" variant="default" w="fit-content">
-              Open library
+            <Button component={Link} href="/notes" variant="default" w="fit-content">
+              Open notes
             </Button>
           </Stack>
         </Alert>

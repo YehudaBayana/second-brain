@@ -10,21 +10,22 @@ import {
   ThemeIcon,
   Title,
 } from "@mantine/core";
-import Link from "next/link";
 import { Icon } from "@/src/components/Icon";
 import { NoteCard } from "@/src/features/notes/components/NoteCard";
 import { useGetNotes, useGetTopics } from "../query/useNotes";
 import { ViewSkeleton } from "@/src/components/feedback/ViewSkeleton";
 import { QueryErrorAlert } from "@/src/components/feedback/QueryErrorAlert";
+import { useOpenStudyAssistant } from "@/src/features/assistant/components/StudyAssistantContext";
 
 /**
- * LibraryView
+ * NotesView
  * Dedicated view displaying all saved notes in the user's personal knowledge base.
  * Hook-driven with zero required props.
  */
-export function LibraryView() {
+export function NotesView() {
   const notesQuery = useGetNotes();
   const topicsQuery = useGetTopics();
+  const openStudyAssistant = useOpenStudyAssistant();
   const notes = notesQuery.data ?? [];
 
   const isLoading = notesQuery.isPending || topicsQuery.isPending;
@@ -33,13 +34,13 @@ export function LibraryView() {
   );
 
   if (isLoading) {
-    return <ViewSkeleton view="library" />;
+    return <ViewSkeleton view="notes" />;
   }
 
   if (queryError) {
     return (
       <QueryErrorAlert
-        title="Could not load your library"
+        title="Could not load your notes"
         message={queryError.message}
         onRetry={() =>
           void Promise.all([notesQuery.refetch(), topicsQuery.refetch()])
@@ -58,8 +59,7 @@ export function LibraryView() {
           <Title order={1}>All notes</Title>
         </Stack>
         <Button
-          component={Link}
-          href="/"
+          onClick={openStudyAssistant}
           leftSection={<Icon name="plus" size={16} />}
         >
           Add a note
@@ -78,11 +78,11 @@ export function LibraryView() {
             <ThemeIcon size={56} variant="light" color="indigo">
               <Icon name="book" size={22} />
             </ThemeIcon>
-            <Title order={3}>Your library is ready for its first idea.</Title>
+            <Title order={3}>Your notes are ready for its first idea.</Title>
             <Text c="dimmed">
               Start with a question or something you just learned.
             </Text>
-            <Button component={Link} href="/">
+            <Button onClick={openStudyAssistant}>
               Create your first note
             </Button>
           </Stack>
@@ -92,4 +92,4 @@ export function LibraryView() {
   );
 }
 
-export default LibraryView;
+export default NotesView;

@@ -1,15 +1,15 @@
 import { HydrationBoundary } from "@tanstack/react-query";
-import { LibraryView } from "@/src/features/notes/components/LibraryView";
+import { NotesView } from "@/src/features/notes/components/NotesView";
 import { prefetchDashboardPage } from "@/src/features/dashboard/server/prefetchDashboardPage";
 
 export const instant = false;
 
-export default async function LibraryPage() {
-  const state = await prefetchDashboardPage("library");
+export default async function NotesPage() {
+  const state = await prefetchDashboardPage("notes");
 
   return (
     <HydrationBoundary state={state}>
-      <LibraryView />
+      <NotesView />
     </HydrationBoundary>
   );
 }
