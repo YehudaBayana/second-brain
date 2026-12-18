@@ -1,7 +1,13 @@
 "use client";
 
-import { ActionIcon, Badge, Group, Paper, Stack, Text, Tooltip } from "@mantine/core";
+import { useMemo } from "react";
+import { Badge, Group, Paper, Stack, Text } from "@mantine/core";
+import {
+  ContextMenuWrapper,
+  type ContextMenuItem,
+} from "@/src/components/contextMenu/ContextMenuWrapper";
 import { Icon } from "@/src/components/Icon";
+import { openConfirmDialog } from "@/src/utils/ConfirmAction";
 import type { Flashcard } from "../model/types";
 
 interface FlashcardCardProps {
@@ -21,7 +27,34 @@ export function FlashcardCard({
   onDelete,
   isDeleting = false,
 }: FlashcardCardProps) {
-  return (
+  const contextMenuItems = useMemo<ContextMenuItem[]>(() => {
+    if (!onDelete) {
+      return [];
+    }
+
+    return [
+      {
+        label: isDeleting ? "Deleting..." : "Delete flashcard",
+        icon: <Icon name="trash" size={16} />,
+        color: "red",
+        disabled: isDeleting,
+        onClick: () => {
+          openConfirmDialog({
+            title: "Delete flashcard",
+            message:
+              "Are you sure you want to delete this flashcard? This action cannot be undone.",
+            confirmLabel: "Delete",
+            confirmColor: "red",
+            onConfirm: () => {
+              onDelete(card.id);
+            },
+          });
+        },
+      },
+    ];
+  }, [card.id, isDeleting, onDelete]);
+
+  const cardContent = (
     <Paper
       component="article"
       p="md"
@@ -39,30 +72,11 @@ export function FlashcardCard({
               Standalone
             </Badge>
           )}
-          <Group gap="xs" align="center">
-            {interactive ? (
-              <Text size="xs" c="dimmed">
-                Click to {revealed ? "hide" : "reveal"}
-              </Text>
-            ) : null}
-            {onDelete ? (
-              <Tooltip label="Delete flashcard">
-                <ActionIcon
-                  type="button"
-                  variant="subtle"
-                  color="red"
-                  aria-label="Delete flashcard"
-                  loading={isDeleting}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onDelete(card.id);
-                  }}
-                >
-                  <Icon name="trash" size={16} />
-                </ActionIcon>
-              </Tooltip>
-            ) : null}
-          </Group>
+          {interactive ? (
+            <Text size="xs" c="dimmed">
+              Click to {revealed ? "hide" : "reveal"}
+            </Text>
+          ) : null}
         </Group>
         <Stack gap={4}>
           <Text size="xs" fw={700} tt="uppercase" c="dimmed">
@@ -83,5 +97,15 @@ export function FlashcardCard({
         </Text>
       </Stack>
     </Paper>
+  );
+
+  if (contextMenuItems.length === 0) {
+    return cardContent;
+  }
+
+  return (
+    <ContextMenuWrapper items={contextMenuItems}>
+      {cardContent}
+    </ContextMenuWrapper>
   );
 }
