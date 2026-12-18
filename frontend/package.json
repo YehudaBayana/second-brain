@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "verify": "yarn lint && yarn tsc --noEmit && yarn build --webpack"
   },
   "dependencies": {
     "@mantine/code-highlight": "^9.8.1",
